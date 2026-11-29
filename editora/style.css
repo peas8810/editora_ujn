@@ -262,3 +262,44 @@ footer a:focus-visible { outline-color: var(--orange); }
   .top nav { order: 3; width: 100%; flex-wrap: wrap; }
   .top #admin { order: 2; }
 }
+
+.top nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+  text-underline-offset: 5px;
+}
+
+.areas-page {
+  min-height: 60vh;
+  padding-block: clamp(28px, 5vw, 62px) 60px;
+}
+
+.areas-heading { margin-bottom: 28px; }
+.areas-heading h1 {
+  font-size: clamp(2.65rem, 6.5vw, 5.5rem);
+  line-height: .98;
+  margin-block: 0 12px;
+}
+.areas-heading p, .areas-grid p, .areas-source { color: var(--muted); }
+.areas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.areas-grid a {
+  display: block;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  text-decoration: none;
+}
+.areas-grid a:hover { border-color: var(--navy); }
+.areas-grid a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.areas-grid h2 { margin: 0 0 8px; font-size: 2rem; line-height: 1; }
+.areas-source { margin-top: 24px; }
+.areas-back { display: inline-block; margin-bottom: 22px; color: var(--navy); }

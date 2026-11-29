@@ -6,7 +6,10 @@ const byId = (id) => document.getElementById(id);
 const list = byId("books");
 const search = byId("query");
 const category = byId("category");
+const area = document.querySelector("[data-catalog-area]")?.dataset.catalogArea;
 const normalize = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
+const categoryKey = (value) => normalize(value).replace(/[^a-z0-9]+/g, " ").trim();
+const areaKey = area && categoryKey(area);
 let books = [];
 
 function showState(title, copy) {
@@ -24,7 +27,9 @@ function bookCard(book) {
     el("p", book.authors, "muted")
   );
   const link = el("a", text("Ver livro →"), "card-link");
-  link.href = `livro/?isbn=${encodeURIComponent(book.isbn)}`;
+  const bookUrl = new URL("./livro/", import.meta.url);
+  bookUrl.searchParams.set("isbn", book.isbn);
+  link.href = bookUrl.href;
   link.setAttribute("aria-label", text("Ver livro {title}", { title: book.title }));
   card.append(bookCover(book), body, link);
   return card;
@@ -45,12 +50,24 @@ function render() {
   showState(filtered.length ? "" : "Nenhuma obra encontrada", "Tente buscar outro título, autor ou código.");
 }
 
-search.addEventListener("input", render);
-category.addEventListener("change", render);
+search?.addEventListener("input", render);
+category?.addEventListener("change", render);
+
+function renderArea() {
+  list.replaceChildren(...books.map(bookCard));
+  showState(
+    books.length ? "" : "Nenhuma obra publicada nesta área",
+    "As obras desta área serão apresentadas aqui após a publicação."
+  );
+}
 
 try {
   books = await loadBooks();
-  if (books.length) {
+  if (areaKey) {
+    books = books.filter((book) => categoryKey(book.category || "") === areaKey);
+    document.addEventListener("editorial-language-change", renderArea);
+    renderArea();
+  } else if (books.length) {
     const categories = [...new Set(books.map((book) => book.category).filter(Boolean))];
     categories.sort((a, b) => a.localeCompare(b, "pt-BR"));
     for (const item of categories) category.add(new Option(item, item));

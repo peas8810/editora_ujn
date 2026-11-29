@@ -7,6 +7,30 @@ Editora UJN — início|UJN Publishing home|Inicio de Editorial UJN
 Pular para o conteúdo|Skip to content|Saltar al contenido
 Navegação principal|Main navigation|Navegación principal
 Catálogo|Catalog|Catálogo
+Áreas do Conhecimento|Fields of Knowledge|Áreas del Conocimiento
+Explore o catálogo da Editora UJN por grandes áreas do conhecimento.|Browse the UJN Publishing catalog by broad fields of knowledge.|Explore el catálogo de Editorial UJN por grandes áreas del conocimiento.
+Voltar às áreas do conhecimento|Back to fields of knowledge|Volver a las áreas del conocimiento
+Nenhuma obra publicada nesta área|No books published in this field yet|Todavía no hay obras publicadas en esta área
+As obras desta área serão apresentadas aqui após a publicação.|Books in this field will appear here upon publication.|Las obras de esta área se mostrarán aquí tras su publicación.
+Classificação das grandes áreas segundo a CAPES|CAPES classification of broad fields of knowledge|Clasificación de las grandes áreas según la CAPES
+Ciências Exatas e da Terra|Exact and Earth Sciences|Ciencias Exactas y de la Tierra
+Matemática, Física, Química e Computação|Mathematics, Physics, Chemistry and Computing|Matemáticas, Física, Química y Computación
+Ciências Biológicas|Biological Sciences|Ciencias Biológicas
+Biologia, Genética, Ecologia e Microbiologia|Biology, Genetics, Ecology and Microbiology|Biología, Genética, Ecología y Microbiología
+Engenharias|Engineering|Ingenierías
+Engenharia Civil, Elétrica, Mecânica e de Produção|Civil, Electrical, Mechanical and Industrial Engineering|Ingeniería Civil, Eléctrica, Mecánica e Industrial
+Ciências da Saúde|Health Sciences|Ciencias de la Salud
+Medicina, Enfermagem, Odontologia e Nutrição|Medicine, Nursing, Dentistry and Nutrition|Medicina, Enfermería, Odontología y Nutrición
+Ciências Agrárias|Agricultural Sciences|Ciencias Agrarias
+Agronomia, Medicina Veterinária e Zootecnia|Agronomy, Veterinary Medicine and Animal Science|Agronomía, Medicina Veterinaria y Zootecnia
+Ciências Sociais Aplicadas|Applied Social Sciences|Ciencias Sociales Aplicadas
+Direito, Administração, Economia e Comunicação|Law, Business Administration, Economics and Communication|Derecho, Administración, Economía y Comunicación
+Ciências Humanas|Human Sciences|Ciencias Humanas
+Educação, História, Filosofia e Psicologia|Education, History, Philosophy and Psychology|Educación, Historia, Filosofía y Psicología
+Linguística, Letras e Artes|Linguistics, Literature and Arts|Lingüística, Letras y Artes
+Linguística, Literatura, Artes Visuais e Música|Linguistics, Literature, Visual Arts and Music|Lingüística, Literatura, Artes Visuales y Música
+Multidisciplinar|Multidisciplinary Studies|Multidisciplinar
+Estudos interdisciplinares, Ensino e Ciências Ambientais|Interdisciplinary Studies, Teaching and Environmental Sciences|Estudios interdisciplinarios, Enseñanza y Ciencias Ambientales
 Planos de publicação|Publishing plans|Planes de publicación
 Portal UJN|UJN Portal|Portal UJN
 Área administrativa|Administration|Área administrativa
