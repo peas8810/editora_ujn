@@ -7,9 +7,10 @@
   <meta name="theme-color" content="#f8f6ef">
   <link rel="canonical" href="https://publisherujn.com/editora/">
   <link rel="icon" href="../assets/ujn-logo.png">
-  <link rel="stylesheet" href="style.css?v=publicar-livro">
-  <script type="module" src="catalogo.js?v=obras"></script>
-  <script type="module" src="carrossel.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=idiomas">
+  <script defer src="idiomas.js?v=1"></script>
+  <script type="module" src="catalogo.js?v=idiomas"></script>
+  <script type="module" src="carrossel.js?v=idiomas"></script>
   <title>Editora UJN | Catálogo de livros</title>
 </head>
 <body>
@@ -22,7 +23,13 @@
         <a href="planos/">Planos de publicação</a>
         <a href="../">Portal UJN <span aria-hidden="true">↗</span></a>
       </nav>
-      <a class="outline" id="admin" href="https://script.google.com/macros/s/AKfycbzoU3P8NxeNDPtxpr0wptWf9rJSrtMBNPNl_yoCXBUJ_4SP2DvmA4IGLbKZ8WRWzrqZTw/exec">Área administrativa <span aria-hidden="true">↗</span></a>
+      <a class="outline" id="admin" href="administracao/">Área administrativa <span aria-hidden="true">↗</span></a>
+
+      <select class="language-switch" data-language-switch aria-label="Idioma" hidden>
+        <option value="pt" lang="pt-BR">Português</option>
+        <option value="en" lang="en">English</option>
+        <option value="es" lang="es">Español</option>
+      </select>
     </div>
   </header>
   <main id="conteudo" class="shell">

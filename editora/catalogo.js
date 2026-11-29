@@ -1,6 +1,7 @@
 import { loadBooks, el, bookCover } from "./acervo.js";
 import { normalizedIsbn } from "./isbn.js";
 
+const { text, setText } = window.editorialLanguage;
 const byId = (id) => document.getElementById(id);
 const list = byId("books");
 const search = byId("query");
@@ -10,8 +11,8 @@ let books = [];
 
 function showState(title, copy) {
   byId("state").hidden = !title;
-  byId("state-title").textContent = title;
-  byId("state-copy").textContent = copy;
+  setText(byId("state-title"), title);
+  setText(byId("state-copy"), copy);
 }
 
 function bookCard(book) {
@@ -22,9 +23,9 @@ function bookCard(book) {
     el("h3", book.title),
     el("p", book.authors, "muted")
   );
-  const link = el("a", "Ver livro →", "card-link");
+  const link = el("a", text("Ver livro →"), "card-link");
   link.href = `livro/?isbn=${encodeURIComponent(book.isbn)}`;
-  link.setAttribute("aria-label", `Ver livro ${book.title}`);
+  link.setAttribute("aria-label", text("Ver livro {title}", { title: book.title }));
   card.append(bookCover(book), body, link);
   return card;
 }
@@ -40,7 +41,7 @@ function render() {
   });
   list.replaceChildren(...filtered.map(bookCard));
   byId("count").hidden = false;
-  byId("count").textContent = filtered.length === 1 ? "1 obra" : `${filtered.length} obras`;
+  setText(byId("count"), filtered.length === 1 ? "1 obra" : "{count} obras", { count: filtered.length });
   showState(filtered.length ? "" : "Nenhuma obra encontrada", "Tente buscar outro título, autor ou código.");
 }
 
@@ -53,6 +54,7 @@ try {
     const categories = [...new Set(books.map((book) => book.category).filter(Boolean))];
     categories.sort((a, b) => a.localeCompare(b, "pt-BR"));
     for (const item of categories) category.add(new Option(item, item));
+    document.addEventListener("editorial-language-change", render);
     byId("filters").hidden = false;
     render();
   } else {

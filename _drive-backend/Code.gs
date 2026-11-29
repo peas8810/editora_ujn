@@ -8,9 +8,13 @@ const RECORD_HEADERS = ['ISBN do livro', 'Tipo de registro', 'Código', 'Link of
 const MIB = 1024 * 1024;
 
 function doGet(event) {
-  if (event?.parameter?.view === 'submit') return publicSubmissionPage_();
+  const requested = event?.parameter?.lang;
+  const language = ['pt', 'en', 'es'].includes(requested) ? requested : '';
+  if (event?.parameter?.view === 'submit') return publicSubmissionPage_(language);
   authorize_();
-  return HtmlService.createHtmlOutputFromFile('Admin')
+  const page = HtmlService.createTemplateFromFile('Admin');
+  page.language = language;
+  return page.evaluate()
     .setTitle('Painel editorial | Editora UJN')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }

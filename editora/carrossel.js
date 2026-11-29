@@ -1,3 +1,4 @@
+const { setText } = window.editorialLanguage;
 const carousel = document.querySelector(".editorial-carousel");
 const controls = carousel.querySelector(".carousel-controls");
 const gallery = carousel.querySelector(".carousel-images");
@@ -24,7 +25,7 @@ function show(index) {
 
 function schedule() {
   window.clearInterval(timer);
-  rotation.textContent = playing ? "Pausar" : "Reproduzir";
+  setText(rotation, playing ? "Pausar" : "Reproduzir");
   gallery.setAttribute("aria-live", playing ? "off" : "polite");
   if (playing && visible && !document.hidden) {
     timer = window.setInterval(() => show(current + 1), interval);

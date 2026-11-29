@@ -6,6 +6,7 @@
 .plans h1 {
   font-size: clamp(3rem, 8vw, 6rem);
   line-height: .98;
+  overflow-wrap: anywhere;
   margin-top: 0;
 }
 

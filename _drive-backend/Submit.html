@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-language="<?= language ?>">
 <head>
   <base target="_top">
   <meta charset="utf-8">
+  <title>Quero publicar meu livro | Editora UJN</title>
   <style>
     :root{font:16px/1.55 system-ui,sans-serif;color:#1a2a3b;background:#f8f6ef}
     *{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
@@ -21,10 +22,19 @@
     :focus-visible{outline:2px solid #123a66;outline-offset:3px}
     #result{margin-top:16px;color:#0b2746;overflow-wrap:anywhere}
     #result[data-error]{color:#8b2323}
+    header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    [data-language-switch]{font:inherit;min-height:44px;margin-inline-start:auto;padding:6px 10px;border:1px solid #a5acb2;border-radius:6px;background:white;color:#123a66}
+    [data-language-switch]:focus-visible{outline:2px solid #123a66;outline-offset:3px}
   </style>
 </head>
 <body>
-  <header><a href="https://publisherujn.com/editora/">Editora UJN · Voltar ao catálogo</a></header>
+  <header><a href="https://publisherujn.com/editora/">Editora UJN · Voltar ao catálogo</a>
+    <select data-language-switch aria-label="Idioma" hidden>
+      <option value="pt" lang="pt-BR">Português</option>
+      <option value="en" lang="en">English</option>
+      <option value="es" lang="es">Español</option>
+    </select>
+  </header>
   <main>
     <h1>Quero publicar meu livro</h1>
     <p>Envie seu manuscrito para avaliação editorial. A equipe usará o e-mail informado para responder sobre a proposta.</p>
@@ -44,7 +54,16 @@
     <p id="result" role="status" aria-live="polite"><? if (!token) { ?>O formulário ainda aguarda ativação. Fale com a equipe pelo <a href="https://wa.me/553189474110">WhatsApp</a>.<? } ?></p>
     <noscript><p>Ative o JavaScript para enviar a proposta.</p></noscript>
   </main>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=1"></script>
   <script>
+    const languageUi = window.editorialLanguage;
+    const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));
+    const setText = languageUi?.setText || ((element, source, fields) => { element.textContent = text(source, fields); });
+    const localizedUrl = languageUi?.localizedUrl || (value => value);
+    const catalogLink = document.querySelector('header a');
+    const updateCatalogLink = () => { catalogLink.href = localizedUrl(catalogLink.href); };
+    document.addEventListener('editorial-language-change', updateCatalogLink);
+    updateCatalogLink();
     const form = document.getElementById('proposal');
     const result = document.getElementById('result');
     const button = form?.querySelector('button');
@@ -54,22 +73,23 @@
       const file = form.elements.documentFile.files[0];
       if (!file || file.size > 20 * 1024 * 1024) {
         result.dataset.error = '';
-        result.textContent = 'Anexe um PDF de até 20 MB.';
+        setText(result, 'Anexe um PDF de até 20 MB.');
         form.elements.documentFile.focus();
         return;
       }
       button.disabled = true;
-      result.textContent = 'Enviando manuscrito…';
+      setText(result, 'Enviando manuscrito…');
       google.script.run.withSuccessHandler(proposal => {
         form.reset();
         form.hidden = true;
         result.tabIndex = -1;
-        result.textContent = 'Proposta registrada. Guarde o protocolo ' + proposal.id + '. A equipe entrará em contato pelo e-mail informado.';
+        setText(result, 'Proposta registrada. Guarde o protocolo {id}. A equipe entrará em contato pelo e-mail informado.', { id: proposal.id });
         result.focus();
       }).withFailureHandler(error => {
         button.disabled = false;
         result.dataset.error = '';
-        result.textContent = error?.message?.replace(/^Error: /, '') || 'Não foi possível enviar. Tente novamente.';
+        const message = error?.message?.replace(/^Error: /, '');
+        setText(result, message || 'Não foi possível enviar. Tente novamente.');
       }).submitBookProposal(form);
     });
   </script>

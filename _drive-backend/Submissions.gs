@@ -32,9 +32,10 @@ function setupBookSubmissions() {
   });
 }
 
-function publicSubmissionPage_() {
+function publicSubmissionPage_(language) {
   const secret = PropertiesService.getScriptProperties().getProperty('SUBMISSION_TOKEN_SECRET');
   const page = HtmlService.createTemplateFromFile('Submit');
+  page.language = language;
   const token = Utilities.getUuid() + '.' + Date.now();
   page.token = secret ? token + '.' + signSubmissionToken_(token, secret) : '';
   return page.evaluate()
@@ -103,7 +104,7 @@ function acceptBookProposal(form) {
   const id = field_(form?.proposalId, 36, 'o protocolo', true);
   const amount = field_(form.amount, 18, 'o valor do custeio', true);
   if (!/^[0-9]{1,8}(?:[,.][0-9]{1,2})?$/.test(amount) || Number(amount.replace(',', '.')) <= 0) {
-    throw new Error('Informe o valor do custeio em reais, por exemplo 750,00.');
+    throw new Error('Informe o valor do custeio em reais, por exemplo 1300,00.');
   }
   const total = Number(amount.replace(',', '.')).toFixed(2).replace('.', ',');
   const qr = upload_(form.qrFile, 'o QR Code Pix (PNG ou JPG, até 2 MB)', 2 * MIB, PIX_TYPES);

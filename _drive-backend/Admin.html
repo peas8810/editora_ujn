@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-language="<?= language ?>">
 <head>
   <base target="_top">
   <meta charset="utf-8">
+  <title>Painel editorial | Editora UJN</title>
   <meta name="robots" content="noindex">
   <style>
     :root{color-scheme:light;--navy:#123a66;--navy-dark:#0b2746;--orange:#fb8009;--paper:#f8f6ef;--card:#fffdf8;--ink:#1a2a3b;--muted:#526174;--line:#d8d9d4;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
@@ -28,10 +29,19 @@
     #proposal-form{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
     #entries{margin-top:13px}.checkbox{display:flex;align-items:flex-start;gap:8px}.checkbox input{width:auto;margin-top:5px}
     @media(max-width:660px){.grid,.record{grid-template-columns:1fr}.entry{flex-direction:column;align-items:flex-start}}
+    header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    [data-language-switch]{font:inherit;min-height:44px;margin-inline-start:auto;padding:6px 10px;border:1px solid #a5acb2;border-radius:6px;background:white;color:#123a66}
+    [data-language-switch]:focus-visible{outline:2px solid #123a66;outline-offset:3px}
   </style>
 </head>
 <body>
-  <header><strong><img src="https://publisherujn.com/assets/ujn-logo.png" alt="" width="42" height="42">Editora UJN</strong><a href="https://publisherujn.com/editora/">Voltar ao catálogo</a></header>
+  <header><strong><img src="https://publisherujn.com/assets/ujn-logo.png" alt="" width="42" height="42">Editora UJN</strong><a href="https://publisherujn.com/editora/">Voltar ao catálogo</a>
+    <select data-language-switch aria-label="Idioma" hidden>
+      <option value="pt" lang="pt-BR">Português</option>
+      <option value="en" lang="en">English</option>
+      <option value="es" lang="es">Español</option>
+    </select>
+  </header>
   <main>
     <p id="status" role="status" aria-live="polite"></p>
     <section class="panel" aria-labelledby="proposal-title">
@@ -43,7 +53,7 @@
         <h3 id="accept-title">Aceitar livro</h3>
         <input name="proposalId" type="hidden">
         <div class="grid">
-          <label>Valor do custeio em reais<input name="amount" inputmode="decimal" maxlength="18" placeholder="750,00" required></label>
+          <label>Valor do custeio em reais<input name="amount" inputmode="decimal" maxlength="18" placeholder="1300,00" required></label>
           <label>QR Code Pix do banco (PNG ou JPG, até 2 MB)<input name="qrFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" required></label>
         </div>
         <label class="checkbox"><input name="confirmPix" type="checkbox" value="yes" required> Conferi o recebedor e o valor da cobrança no meu banco.</label>
@@ -65,7 +75,7 @@
           <label>Autoria ou organização<input name="authors" maxlength="1000"></label>
           <label>Edição<input name="edition" maxlength="80"></label>
           <label>Formato<input name="format" maxlength="80" list="formats"></label>
-          <datalist id="formats"><option>PDF</option><option>E-book</option><option>Impresso</option></datalist>
+          <datalist id="formats"><option>PDF</option><option>E-book</option><option value="Impresso">Impresso</option></datalist>
           <label>Categoria<input name="category" maxlength="120"></label>
           <label>Ano<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
           <label>Páginas<input name="pages" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5"></label>
@@ -82,7 +92,16 @@
       </form>
     </section>
   </main>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=1"></script>
   <script>
+    const languageUi = window.editorialLanguage;
+    const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));
+    const setText = languageUi?.setText || ((element, source, fields) => { element.textContent = text(source, fields); });
+    const localizedUrl = languageUi?.localizedUrl || (value => value);
+    const catalogLink = document.querySelector('header a');
+    const updateCatalogLink = () => { catalogLink.href = localizedUrl(catalogLink.href); };
+    document.addEventListener('editorial-language-change', updateCatalogLink);
+    updateCatalogLink();
     const byId = id => document.getElementById(id);
     const form = byId('book-form');
     const records = byId('records');
@@ -91,8 +110,8 @@
     let busy = false;
     let hasPdf = false;
 
-    function setStatus(message) {
-      byId('status').textContent = message;
+    function setStatus(message, fields) {
+      setText(byId('status'), message, fields);
     }
 
     function setBusy(value) {
@@ -121,7 +140,8 @@
     }
 
     function action(text, onClick) {
-      const button = create('button', text);
+      const button = create('button');
+      setText(button, text);
       button.type = 'button';
       button.addEventListener('click', onClick);
       return button;
@@ -129,14 +149,22 @@
 
     const proposalForm = byId('proposal-form');
     const proposalStatus = byId('proposal-status');
+    const localizedProposalDetails = [];
+    const localizedBookDetails = [];
+    document.addEventListener('editorial-language-change', () => {
+      localizedProposalDetails.forEach(update => update());
+      localizedBookDetails.forEach(update => update());
+      const publicPage = byId('current-links').querySelector('a[href^="https://publisherujn.com/"]');
+      if (publicPage) publicPage.href = localizedUrl(publicPage.href);
+    });
 
     function runProposal(method, args, message, success) {
       if (busy) return;
       setBusy(true);
-      proposalStatus.textContent = message;
+      setText(proposalStatus, message);
       google.script.run.withFailureHandler(error => {
         setBusy(false);
-        proposalStatus.textContent = error?.message?.replace(/^Error: /, '') || 'Não foi possível concluir a operação.';
+        setText(proposalStatus, error?.message?.replace(/^Error: /, '') || 'Não foi possível concluir a operação.');
       }).withSuccessHandler(result => {
         setBusy(false);
         success(result);
@@ -146,20 +174,28 @@
     function loadProposals(message) {
       runProposal('listBookProposals', [], 'Consultando submissões…', result => {
         byId('setup-proposals').hidden = result.configured;
-        proposalStatus.textContent = message || (result.configured
-          ? (result.items.length ? result.items.length + ' proposta(s) registrada(s).' : 'Nenhuma proposta registrada.')
-          : 'Prepare a pasta privada e a aba de submissões para iniciar.');
+        const summary = result.items.length ? '{count} proposta(s) registrada(s).' : 'Nenhuma proposta registrada.';
+        setText(proposalStatus, message || (result.configured
+          ? summary : 'Prepare a pasta privada e a aba de submissões para iniciar.'), { count: result.items.length });
         const list = byId('proposals');
         list.replaceChildren();
+        localizedProposalDetails.length = 0;
         for (const item of result.items) {
           const entry = create('article');
           entry.className = 'proposal';
-          const date = new Date(item.received).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-          entry.append(create('h3', item.title), create('p', item.name + ' · ' + item.email),
-            create('p', [item.status, item.amount, date, 'Aviso à editora: ' + item.notification].filter(Boolean).join(' · ')));
+          const details = create('p');
+          function updateDetails() {
+            const date = new Date(item.received).toLocaleString(languageUi?.locale || 'pt-BR', { timeZone: 'America/Sao_Paulo' });
+            details.textContent = [text(item.status), item.amount, date,
+              text('Aviso à editora: {status}', { status: text(item.notification) })].filter(Boolean).join(' · ');
+          }
+          entry.append(create('h3', item.title), create('p', item.name + ' · ' + item.email), details);
+          localizedProposalDetails.push(updateDetails);
+          updateDetails();
           const actions = create('div');
           actions.className = 'actions';
-          const documentLink = create('a', 'Abrir manuscrito no Drive');
+          const documentLink = create('a');
+          setText(documentLink, 'Abrir manuscrito no Drive');
           documentLink.href = 'https://drive.google.com/file/d/' + encodeURIComponent(item.fileId) + '/view';
           documentLink.target = '_blank';
           documentLink.rel = 'noopener';
@@ -168,7 +204,7 @@
             actions.append(action('Preparar aceite', () => {
               proposalForm.reset();
               proposalForm.elements.proposalId.value = item.id;
-              byId('accept-title').textContent = 'Aceitar: ' + item.title;
+              setText(byId('accept-title'), 'Aceitar: {title}', { title: item.title });
               proposalForm.hidden = false;
               proposalForm.elements.amount.focus();
             }));
@@ -207,13 +243,26 @@
       setBusy(false);
       const list = byId('entries');
       list.replaceChildren();
-      if (!books.length) list.append(create('p', 'Nenhuma obra cadastrada.'));
+      localizedBookDetails.length = 0;
+      if (!books.length) {
+        const empty = create('p');
+        list.append(empty);
+        setText(empty, 'Nenhuma obra cadastrada.');
+      }
       for (const book of books) {
         const entry = create('article');
         entry.className = 'entry';
         const info = create('div');
-        const details = [book.isbn || 'ISBN inválido', book.authors, book.status].filter(Boolean).join(' · ');
-        info.append(create('h3', book.title || 'Sem título'), create('p', details));
+        const title = create('h3', book.title);
+        if (!book.title) setText(title, 'Sem título');
+        const details = create('p');
+        function updateDetails() {
+          details.textContent = [book.isbn || text('ISBN inválido'), book.authors, text(book.status)]
+            .filter(Boolean).join(' · ');
+        }
+        localizedBookDetails.push(updateDetails);
+        updateDetails();
+        info.append(title, details);
         entry.append(info);
         if (book.isbn) entry.append(action('Editar', () => openEditor(book)));
         list.append(entry);
@@ -230,13 +279,15 @@
         ['Link do documento público', 'documentUrl', 'url', 2048]
       ];
       for (const [label, name, type, limit] of fields) {
-        const wrapper = create('label', label);
+        const wrapper = create('label');
+        const caption = create('span');
+        setText(caption, label);
         const input = create('input');
         input.dataset.recordField = name;
         input.type = type;
         input.maxLength = limit;
         input.value = record[name] || '';
-        wrapper.append(input);
+        wrapper.append(caption, input);
         row.append(wrapper);
       }
       row.append(action('Remover registro', () => row.remove()));
@@ -249,15 +300,16 @@
       byId('consent').hidden = !published;
       field('publicationConsent').required = published;
       field('documentFile').required = published && !hasPdf;
-      byId('save').textContent = published ? 'Salvar e publicar' : 'Salvar rascunho';
+      setText(byId('save'), published ? 'Salvar e publicar' : 'Salvar rascunho');
     }
 
     function link(label, value, host) {
       try {
         const url = new URL(value);
         if (url.protocol !== 'https:' || url.hostname !== host || url.username || url.password) return null;
-        const anchor = create('a', label);
-        anchor.href = url.href;
+        const anchor = create('a');
+        setText(anchor, label);
+        anchor.href = host === 'publisherujn.com' ? localizedUrl(url.href) : url.href;
         anchor.target = '_blank';
         anchor.rel = 'noopener noreferrer';
         return anchor;
@@ -283,7 +335,7 @@
       hasPdf = Boolean(pdf);
       book?.records.forEach(addRecord);
       updateStatusFields();
-      byId('editor-title').textContent = book ? 'Editar obra' : 'Nova obra';
+      setText(byId('editor-title'), book ? 'Editar obra' : 'Nova obra');
       byId('editor').hidden = false;
       field(book ? 'title' : 'isbn').focus();
     }
@@ -292,7 +344,7 @@
       event.preventDefault();
       for (const [name, maximum] of [['documentFile', 20], ['coverFile', 4]]) {
         if (field(name).files[0]?.size > maximum * 1024 * 1024) {
-          setStatus('O arquivo excede o limite de ' + maximum + ' MB.');
+          setStatus('O arquivo excede o limite de {size} MB.', { size: maximum });
           return;
         }
       }

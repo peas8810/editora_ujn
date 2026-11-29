@@ -615,9 +615,9 @@
             </div>
             <div class="header-controls">
                 <div class="language-selector">
-                    <button class="lang-btn active" onclick="changeLanguage('pt')" title="Português">PT</button>
-                    <button class="lang-btn" onclick="changeLanguage('en')" title="English">EN</button>
-                    <button class="lang-btn" onclick="changeLanguage('es')" title="Español">ES</button>
+                    <button class="lang-btn active" data-language="pt" onclick="changeLanguage('pt')" title="Português">PT</button>
+                    <button class="lang-btn" data-language="en" onclick="changeLanguage('en')" title="English">EN</button>
+                    <button class="lang-btn" data-language="es" onclick="changeLanguage('es')" title="Español">ES</button>
                 </div>
                 <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">
                     <i class="fas fa-moon"></i>
@@ -638,8 +638,8 @@
 
             <!-- ADIÇÃO: ABA RETRÁTIL COM ÁREAS DE PESQUISA (DENTRO DA HERO) -->
             <div class="research-accordion">
-                <button class="btn-action research-toggle" onclick="toggleResearch()" aria-expanded="false" aria-controls="researchPanel" data-i18n="research.toggle">
-                    Áreas com Qualis A2 <i class="fas fa-chevron-down"></i>
+                <button class="btn-action research-toggle" onclick="toggleResearch()" aria-expanded="false" aria-controls="researchPanel">
+                    <span data-i18n="research.toggle">Áreas com Qualis A2</span> <i class="fas fa-chevron-down"></i>
                 </button>
 
                 <div id="researchPanel" class="research-panel" aria-hidden="true">
@@ -838,8 +838,8 @@
                 </div>
 
                 <div class="button-group">
-                    <a href="https://nexussr.org.uk/nexussr" target="_blank" class="btn-action" data-i18n="buttons.accessJirrs">Acessar Nexus</a>
-                    <a href="https://nexussr.org.uk/nexussr" target="_blank" class="btn-action" data-i18n="buttons.publishJirrs">Publicar na Nexus</a>
+                    <a href="https://nexussr.org.uk/nexussr" target="_blank" class="btn-action" data-i18n="buttons.accessNexus">Acessar Nexus</a>
+                    <a href="https://nexussr.org.uk/nexussr" target="_blank" class="btn-action" data-i18n="buttons.publishNexus">Publicar na Nexus</a>
                 </div>
             </div>
         </div>
@@ -1052,6 +1052,8 @@
                 'buttons.accessRsv': 'Acessar RSV',
                 'buttons.accessRjnm': 'Acessar RJNM',
                 'buttons.accessJirrs': 'Acessar JIRRS',
+                'buttons.accessNexus': 'Acessar Nexus',
+                'buttons.publishNexus': 'Publicar no Nexus',
                 'buttons.followLinkedin': 'Seguir no LinkedIn',
                 'buttons.publishRemunom': 'Publicar na REMUNOM',
                 'buttons.publishRsv': 'Publicar na RSV',
@@ -1139,6 +1141,8 @@
                 'buttons.accessRsv': 'Access RSV',
                 'buttons.accessRjnm': 'Access RJNM',
                 'buttons.accessJirrs': 'Access JIRRS',
+                'buttons.accessNexus': 'Access Nexus',
+                'buttons.publishNexus': 'Publish in Nexus',
                 'buttons.followLinkedin': 'Follow on LinkedIn',
                 'buttons.publishRemunom': 'Publish in REMUNOM',
                 'buttons.publishRsv': 'Publish in RSV',
@@ -1226,6 +1230,8 @@
                 'buttons.accessRsv': 'Acceder a RSV',
                 'buttons.accessRjnm': 'Acceder a RJNM',
                 'buttons.accessJirrs': 'Acceder a JIRRS',
+                'buttons.accessNexus': 'Acceder a Nexus',
+                'buttons.publishNexus': 'Publicar en Nexus',
                 'buttons.followLinkedin': 'Seguir en LinkedIn',
                 'buttons.publishRemunom': 'Publicar en REMUNOM',
                 'buttons.publishRsv': 'Publicar en RSV',
@@ -1259,10 +1265,20 @@
         }
 
         function changeLanguage(lang) {
-            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            if (!Object.hasOwn(translations, lang)) return;
+            document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.dataset.language === lang;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
             updateLanguage(lang);
             localStorage.setItem('language', lang);
+            const url = new URL(location.href);
+            if (url.searchParams.has('lang') && url.searchParams.get('lang') !== lang) {
+                url.searchParams.set('lang', lang);
+                history.replaceState(history.state, '', url.href);
+            }
         }
 
         function toggleTheme() {
@@ -1327,13 +1343,9 @@
 
         // Restaurar idioma salvo
         window.addEventListener('DOMContentLoaded', () => {
+            const requested = new URLSearchParams(location.search).get('lang');
             const savedLang = localStorage.getItem('language') || 'pt';
-            if (savedLang !== 'pt') {
-                const langBtn = document.querySelector(`.lang-btn[onclick="changeLanguage('${savedLang}')"]:not(.active)`);
-                if (langBtn) {
-                    langBtn.click();
-                }
-            }
+            changeLanguage(Object.hasOwn(translations, requested) ? requested : savedLang);
         });
     </script>
 </body>
