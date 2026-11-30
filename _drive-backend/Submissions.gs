@@ -1,7 +1,8 @@
 const SUBMISSION_TAB = 'Submissões de livros';
 const EDITORIAL_EMAIL = 'contato@ujn.ojsbr.com';
-const SUBMISSION_FIELDS = ['id', 'received', 'name', 'email', 'title', 'fileId', 'notification', 'status', 'amount', 'qrId', 'accepted'];
-const SUBMISSION_HEADERS = ['Protocolo', 'Recebido em', 'Nome', 'E-mail', 'Título', 'Arquivo no Drive', 'Aviso à editora', 'Situação', 'Custeio', 'QR Pix no Drive', 'Aceito em'];
+const SUBMISSION_FIELDS = ['id', 'received', 'name', 'email', 'title', 'fileId', 'notification', 'status', 'amount', 'qrId', 'accepted', 'whatsapp', 'brainSynced'];
+const SUBMISSION_HEADERS = ['Protocolo', 'Recebido em', 'Nome', 'E-mail', 'Título', 'Arquivo no Drive', 'Aviso à editora', 'Situação', 'Custeio', 'QR Pix no Drive', 'Aceito em', 'WhatsApp', 'Registrado no Brain UJN'];
+const BRAIN_BOOK_INTAKE = 'https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-book-submission-contact';
 const PIX_TYPES = ['image/png', 'image/jpeg'];
 const SUBMISSION_PENDING = 'Em análise';
 const SUBMISSION_SENDING = 'Envio a conferir';
@@ -33,11 +34,13 @@ function setupBookSubmissions() {
 }
 
 function publicSubmissionPage_(language) {
-  const secret = PropertiesService.getScriptProperties().getProperty('SUBMISSION_TOKEN_SECRET');
+  const props = PropertiesService.getScriptProperties();
+  const secret = props.getProperty('SUBMISSION_TOKEN_SECRET');
   const page = HtmlService.createTemplateFromFile('Submit');
   page.language = language;
   const token = Utilities.getUuid() + '.' + Date.now();
-  page.token = secret ? token + '.' + signSubmissionToken_(token, secret) : '';
+  page.token = secret && props.getProperty('BRAIN_BOOK_SUBMISSION_TOKEN')
+    ? token + '.' + signSubmissionToken_(token, secret) : '';
   return page.evaluate()
     .setTitle('Quero publicar meu livro | Editora UJN')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -48,6 +51,7 @@ function submitBookProposal(form) {
   if (field_(form.website, 120, 'site')) throw new Error('Não foi possível registrar a proposta.');
   const name = field_(form.authorName, 150, 'o nome', true);
   const email = field_(form.email, 254, 'o e-mail', true);
+  const whatsapp = normalizeBookWhatsApp_(form.whatsapp);
   const title = field_(form.title, 250, 'o título', true);
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) throw new Error('Informe um e-mail válido.');
   const document = upload_(form.documentFile, 'o manuscrito em PDF (até 20 MB)', 20 * MIB, ['application/pdf']);
@@ -56,19 +60,22 @@ function submitBookProposal(form) {
   return withSubmissionLock_(() => {
     const { spreadsheet, sheet, items } = submissionRecords_();
     const existing = items.find(item => item.id === id);
-    if (existing) return { id };
+    if (existing) {
+      completeBookSubmission_(sheet, existing);
+      return { id };
+    }
     const since = new Date(Date.now() - 3600000).toISOString();
     const recentByAuthor = items.filter(item => item.received >= since && item.email.toLowerCase() === email.toLowerCase());
     if (recentByAuthor.length >= 5) throw new Error('Você atingiu o limite de cinco propostas por hora. Tente novamente mais tarde.');
     const folder = submissionFolder_();
     const previous = folder.getFilesByName(id + '.pdf');
     const file = previous.hasNext() ? previous.next() : folder.createFile(document.blob.setName(id + '.pdf'));
-    const item = { id, received: new Date().toISOString(), name, email, title, fileId: file.getId(), notification: 'Pendente', status: SUBMISSION_PENDING };
+    const item = { id, received: new Date().toISOString(), name, email, title, fileId: file.getId(), notification: 'Pendente', status: SUBMISSION_PENDING, whatsapp };
     try {
       const result = Sheets.Spreadsheets.Values.append(
         { values: [SUBMISSION_FIELDS.map(key => item[key] || '')] },
         spreadsheet.getId(),
-        "'" + SUBMISSION_TAB + "'!A:K",
+        "'" + SUBMISSION_TAB + "'!A:M",
         { valueInputOption: 'RAW', insertDataOption: 'INSERT_ROWS' }
       );
       item.row = Number(result.updates.updatedRange.match(/!A(\d+):/)[1]);
@@ -76,7 +83,7 @@ function submitBookProposal(form) {
       console.error('Registro da proposta ' + id, error);
       throw new Error('Não foi possível confirmar o registro. Tente novamente nesta página.');
     }
-    try { sendSubmissionNotice_(sheet, item); } catch (error) { console.error('Aviso da proposta ' + id, error); }
+    completeBookSubmission_(sheet, item);
     return { id };
   });
 }
@@ -94,9 +101,70 @@ function retryBookProposalNotice(id) {
     const { sheet, items } = submissionRecords_();
     const item = items.find(record => record.id === id);
     if (!item) throw new Error('Proposta não encontrada.');
+    syncBookSubmissionContact_(sheet, item);
     sendSubmissionNotice_(sheet, item);
     return true;
   });
+}
+
+function retryBookProposalContact(id) {
+  authorize_();
+  return withSubmissionLock_(() => {
+    const { sheet, items } = submissionRecords_();
+    const item = items.find(record => record.id === id);
+    if (!item) throw new Error('Proposta não encontrada.');
+    completeBookSubmission_(sheet, item);
+    return true;
+  });
+}
+
+function normalizeBookWhatsApp_(input) {
+  const value = typeof input === 'string' ? input.trim() : '';
+  const error = 'Informe um WhatsApp válido com DDD ou código do país.';
+  if (value.length > 32 || !/^(?:\+[0-9]|[0-9(])[0-9 ().-]*$/.test(value)) throw new Error(error);
+  const digits = value.replace(/\D/g, '');
+  const number = value.startsWith('+') ? digits : '55' + digits;
+  if ((!value.startsWith('+') && !/^[1-9][0-9]{9,10}$/.test(digits)) ||
+      !/^[1-9][0-9]{7,14}$/.test(number) ||
+      (number.startsWith('55') && !/^55[1-9][0-9]{9,10}$/.test(number))) {
+    throw new Error(error);
+  }
+  return '+' + number;
+}
+
+function completeBookSubmission_(sheet, item) {
+  syncBookSubmissionContact_(sheet, item);
+  try { sendSubmissionNotice_(sheet, item); } catch (error) { console.error('Aviso da proposta ' + item.id, error); }
+}
+
+function syncBookSubmissionContact_(sheet, item) {
+  if (!item.whatsapp || item.brainSynced) return;
+  const secret = PropertiesService.getScriptProperties().getProperty('BRAIN_BOOK_SUBMISSION_TOKEN');
+  const message = 'O manuscrito foi salvo, mas o WhatsApp ainda não foi registrado. Tente novamente nesta página.';
+  try {
+    if (!secret) throw new Error('Integração não configurada.');
+    const response = UrlFetchApp.fetch(BRAIN_BOOK_INTAKE, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'x-ujn-book-token': secret },
+      payload: JSON.stringify({
+        protocol: item.id, received_at: item.received, author_name: item.name,
+        book_title: item.title, whatsapp: item.whatsapp
+      }),
+      followRedirects: false,
+      muteHttpExceptions: true
+    });
+    if (response.getResponseCode() !== 200 || JSON.parse(response.getContentText()).ok !== true) {
+      throw new Error('HTTP ' + response.getResponseCode());
+    }
+    const synced = new Date().toISOString();
+    sheet.getRange(item.row, 13).setValue(synced);
+    SpreadsheetApp.flush();
+    item.brainSynced = synced;
+  } catch (error) {
+    console.error('Falha ao sincronizar a proposta ' + item.id + ': ' + error.name);
+    throw new Error(message);
+  }
 }
 
 function acceptBookProposal(form) {
@@ -154,7 +222,8 @@ function sendSubmissionNotice_(sheet, item) {
     replyTo: item.email,
     subject: 'Novo livro submetido | Editora UJN',
     body: 'Uma proposta de livro foi registrada.\n\nProtocolo: ' + item.id +
-      '\nAutor(a): ' + item.name + '\nE-mail: ' + item.email + '\nTítulo: ' + item.title +
+      '\nAutor(a): ' + item.name + '\nE-mail: ' + item.email +
+      (item.whatsapp ? '\nWhatsApp: ' + item.whatsapp : '') + '\nTítulo: ' + item.title +
       '\n\nAbra o painel editorial para consultar o manuscrito e avaliar a proposta.'
   });
   sheet.getRange(item.row, 7).setValue('Enviado');
@@ -170,6 +239,13 @@ function submissionSpreadsheet_() {
 function submissionRecords_() {
   const spreadsheet = submissionSpreadsheet_();
   const sheet = spreadsheet.getSheetByName(SUBMISSION_TAB);
+  if (sheet) {
+    const headers = sheet.getRange(1, 12, 1, 2);
+    if (headers.getDisplayValues()[0].every(value => !value)) {
+      headers.setValues([SUBMISSION_HEADERS.slice(11)]);
+      SpreadsheetApp.flush();
+    }
+  }
   const items = rows_(sheet, 1, SUBMISSION_HEADERS, SUBMISSION_FIELDS);
   return { spreadsheet, sheet, items };
 }

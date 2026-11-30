@@ -92,7 +92,7 @@
       </form>
     </section>
   </main>
-  <script src="https://publisherujn.com/editora/idiomas.js?v=1"></script>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=2"></script>
   <script>
     const languageUi = window.editorialLanguage;
     const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));
@@ -187,9 +187,10 @@
           function updateDetails() {
             const date = new Date(item.received).toLocaleString(languageUi?.locale || 'pt-BR', { timeZone: 'America/Sao_Paulo' });
             details.textContent = [text(item.status), item.amount, date,
+              item.whatsapp ? text(item.brainSynced ? 'WhatsApp registrado no Brain UJN' : 'WhatsApp pendente no Brain UJN') : '',
               text('Aviso à editora: {status}', { status: text(item.notification) })].filter(Boolean).join(' · ');
           }
-          entry.append(create('h3', item.title), create('p', item.name + ' · ' + item.email), details);
+          entry.append(create('h3', item.title), create('p', [item.name, item.email, item.whatsapp].filter(Boolean).join(' · ')), details);
           localizedProposalDetails.push(updateDetails);
           updateDetails();
           const actions = create('div');
@@ -209,7 +210,11 @@
               proposalForm.elements.amount.focus();
             }));
           }
-          if (item.notification !== 'Enviado') {
+          if (item.whatsapp && !item.brainSynced) {
+            actions.append(action('Registrar WhatsApp no Brain UJN', () => runProposal(
+              'retryBookProposalContact', [item.id], 'Registrando WhatsApp…', () => loadProposals('WhatsApp registrado no Brain UJN')
+            )));
+          } else if (item.notification !== 'Enviado') {
             actions.append(action('Reenviar aviso à editora', () => runProposal(
               'retryBookProposalNotice', [item.id], 'Enviando aviso…', () => loadProposals('Aviso enviado à editora.')
             )));

@@ -44,6 +44,9 @@
       <div hidden><label>Site<input name="website" autocomplete="off" tabindex="-1"></label></div>
       <label>Nome completo<input name="authorName" autocomplete="name" maxlength="150" required></label>
       <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label>WhatsApp (obrigatório)<input name="whatsapp" type="tel" autocomplete="tel" maxlength="32" placeholder="+55 (31) 99999-9999" aria-describedby="whatsapp-note" required>
+        <small id="whatsapp-note">No Brasil, informe o número com DDD. Em outros países, use + e o código do país. A Editora usará o WhatsApp para acompanhar esta proposta.</small>
+      </label>
       <label>Título do livro<input name="title" maxlength="250" required></label>
       <label>Manuscrito em PDF<input name="documentFile" type="file" accept="application/pdf,.pdf" aria-describedby="upload-note" required>
         <small id="upload-note">Até 20 MB. O arquivo fica disponível para a equipe editorial.</small>
@@ -54,7 +57,7 @@
     <p id="result" role="status" aria-live="polite"><? if (!token) { ?>O formulário ainda aguarda ativação. Fale com a equipe pelo <a href="https://wa.me/553189474110">WhatsApp</a>.<? } ?></p>
     <noscript><p>Ative o JavaScript para enviar a proposta.</p></noscript>
   </main>
-  <script src="https://publisherujn.com/editora/idiomas.js?v=1"></script>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=2"></script>
   <script>
     const languageUi = window.editorialLanguage;
     const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));

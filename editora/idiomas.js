@@ -238,6 +238,14 @@ Carregando as obras…|Loading books…|Cargando las obras…
 Envie seu manuscrito para avaliação editorial. A equipe usará o e-mail informado para responder sobre a proposta.|Submit your manuscript for editorial review. The team will reply to the email address you provide.|Envíe su manuscrito para evaluación editorial. El equipo le responderá al correo que indique.
 Nome completo|Full name|Nombre completo
 E-mail|Email address|Correo electrónico
+WhatsApp (obrigatório)|WhatsApp (required)|WhatsApp (obligatorio)
+No Brasil, informe o número com DDD. Em outros países, use + e o código do país. A Editora usará o WhatsApp para acompanhar esta proposta.|For Brazilian numbers, include the area code. For other countries, start with + and the country code. UJN Publishing will use WhatsApp to follow up on this submission.|Para números de Brasil, incluya el código de área. Para otros países, empiece con + y el código del país. Editorial UJN usará WhatsApp para dar seguimiento a esta propuesta.
+Informe um WhatsApp válido com DDD ou código do país.|Enter a valid WhatsApp number with its area code or country code.|Ingrese un número de WhatsApp válido con código de área o de país.
+O manuscrito foi salvo, mas o WhatsApp ainda não foi registrado. Tente novamente nesta página.|Your manuscript was saved, but your WhatsApp number has yet to be registered. Try again on this page.|El manuscrito se guardó, pero el número de WhatsApp sigue pendiente de registro. Inténtelo de nuevo en esta página.
+WhatsApp registrado no Brain UJN|WhatsApp registered in Brain UJN|WhatsApp registrado en Brain UJN
+WhatsApp pendente no Brain UJN|WhatsApp registration pending in Brain UJN|WhatsApp pendiente de registro en Brain UJN
+Registrar WhatsApp no Brain UJN|Register WhatsApp in Brain UJN|Registrar WhatsApp en Brain UJN
+Registrando WhatsApp…|Registering WhatsApp…|Registrando WhatsApp…
 Título do livro|Book title|Título del libro
 Manuscrito em PDF|PDF manuscript|Manuscrito en PDF
 Até 20 MB. O arquivo fica disponível para a equipe editorial.|Up to 20 MB. The file is available to the editorial team.|Hasta 20 MB. El archivo queda disponible para el equipo editorial.
