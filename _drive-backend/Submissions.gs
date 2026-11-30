@@ -8,6 +8,17 @@ const SUBMISSION_PENDING = 'Em análise';
 const SUBMISSION_SENDING = 'Envio a conferir';
 const SUBMISSION_ACCEPTED = 'Aceito';
 
+function initializeBookBrainConnection() {
+  authorize_();
+  const props = PropertiesService.getScriptProperties();
+  const existing = props.getProperty('BRAIN_BOOK_SUBMISSION_TOKEN');
+  const secret = existing || (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  if (!existing) props.setProperty('BRAIN_BOOK_SUBMISSION_TOKEN', secret);
+  const fingerprint = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, secret)
+    .map(byte => (byte & 255).toString(16).padStart(2, '0')).join('');
+  console.log('Identificador público da conexão Brain UJN: ' + fingerprint);
+}
+
 function setupBookSubmissions() {
   authorize_();
   return withSubmissionLock_(() => {
