@@ -29,3 +29,8 @@ O painel do Apps Script cadastra as obras na planilha editorial privada. A sincr
 Cada proposta registra o WhatsApp no Brain UJN com o protocolo, o nome, o título e a data de recebimento. Se a sincronização falhar, a proposta e o PDF ficam salvos no Drive. O autor pode tentar novamente na mesma página e a equipe pode usar **Registrar WhatsApp no Brain UJN** no painel editorial. Os registros anteriores continuam disponíveis. A integração é para acompanhamento editorial.
 
 Se o aviso à editora ficar pendente, use **Reenviar aviso à editora**. Se uma proposta ficar em **Envio a conferir**, confira o registro de execução do Apps Script e se o autor recebeu o aceite. Depois da conferência, corrija a situação na planilha editorial para **Aceito** se houve envio ou para **Em análise** para liberar uma nova tentativa confirmada.
+
+
+## Avisos de movimentação por WhatsApp
+
+A função do Brain UJN verifica o modelo Utility `ujn_editora_movimentacao_ptbr` a cada três minutos. Somente propostas novas com autorização opcional explícita recebem avisos de recebimento e aceite. O aceite continua a enviar o QR Pix por e-mail. O painel administrativo permite revogar a autorização de uma proposta; faça isso quando solicitado pelo autor. Para ativar essa versão, atualize `Submissions.gs`, `Submit.html` e `Admin.html` no Apps Script e publique novas versões das implantações pública e privada existentes, preservando suas permissões e URLs. Confirme que `submissionScriptUrl` aponta para a implantação pública de submissão em `editora/config.json`. Não autorize registros antigos automaticamente. Teste com uma proposta fictícia e um telefone próprio após a aprovação Meta.
