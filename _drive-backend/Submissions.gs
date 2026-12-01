@@ -149,7 +149,8 @@ function completeBookSubmission_(sheet, item) {
 }
 
 function syncBookSubmissionContact_(sheet, item) {
-  if (!item.whatsapp || item.brainSynced) return;
+  const accepted = item.status === SUBMISSION_ACCEPTED && item.accepted ? new Date(item.accepted).toISOString() : null;
+  if (!item.whatsapp || (item.brainSynced && (!accepted || Date.parse(item.brainSynced) >= Date.parse(accepted)))) return;
   const secret = PropertiesService.getScriptProperties().getProperty('BRAIN_BOOK_SUBMISSION_TOKEN');
   const message = 'O manuscrito foi salvo, mas o WhatsApp ainda não foi registrado. Tente novamente nesta página.';
   try {
@@ -160,7 +161,7 @@ function syncBookSubmissionContact_(sheet, item) {
       headers: { 'x-ujn-book-token': secret },
       payload: JSON.stringify({
         protocol: item.id, received_at: item.received, author_name: item.name,
-        book_title: item.title, whatsapp: item.whatsapp
+        book_title: item.title, whatsapp: item.whatsapp, accepted_at: accepted
       }),
       followRedirects: false,
       muteHttpExceptions: true
@@ -193,7 +194,10 @@ function acceptBookProposal(form) {
     const { sheet, items } = submissionRecords_();
     const item = items.find(record => record.id === id);
     if (!item) throw new Error('Proposta não encontrada.');
-    if (item.status === SUBMISSION_ACCEPTED) return true;
+    if (item.status === SUBMISSION_ACCEPTED) {
+      syncBookSubmissionContact_(sheet, item);
+      return true;
+    }
     if (item.status !== SUBMISSION_PENDING) throw new Error('Confira o envio anterior antes de aceitar novamente.');
     if (MailApp.getRemainingDailyQuota() < 1) throw new Error('A cota diária de e-mails foi atingida. Tente novamente mais tarde.');
 
@@ -218,8 +222,12 @@ function acceptBookProposal(form) {
       console.error('Aceite da proposta ' + id, error);
       throw new Error('O envio do aceite precisa ser conferido. Consulte a atividade de e-mail antes de tentar novamente.');
     }
-    state.setValues([[SUBMISSION_ACCEPTED, 'R$ ' + total, file.getId(), new Date().toISOString()]]);
+    item.accepted = new Date().toISOString();
+    item.status = SUBMISSION_ACCEPTED;
+    state.setValues([[item.status, 'R$ ' + total, file.getId(), item.accepted]]);
     SpreadsheetApp.flush();
+    item.brainSynced = '';
+    syncBookSubmissionContact_(sheet, item);
     return true;
   });
 }
