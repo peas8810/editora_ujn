@@ -161,7 +161,7 @@ function syncBookSubmissionContact_(sheet, item) {
       headers: { 'x-ujn-book-token': secret },
       payload: JSON.stringify({
         protocol: item.id, received_at: item.received, author_name: item.name,
-        book_title: item.title, whatsapp: item.whatsapp, accepted_at: accepted, whatsapp_opt_in: item.whatsappNoticeConsent === 'Sim'
+        book_title: item.title, whatsapp: item.whatsapp, email: item.email, accepted_at: accepted, whatsapp_opt_in: item.whatsappNoticeConsent === 'Sim'
       }),
       followRedirects: false,
       muteHttpExceptions: true
@@ -320,5 +320,30 @@ function revokeBookWhatsappNotices(id) {
     sheet.getRange(item.row, 14).setValue('Revogado');
     SpreadsheetApp.flush();
     return true;
+  });
+}
+
+/** Importação de contatos anteriores: somente administrador, não envia avisos nem altera autorizações. */
+function syncExistingBookEditorialContacts() {
+  authorize_();
+  return withSubmissionLock_(() => {
+    const {items} = submissionRecords_();
+    const props = PropertiesService.getScriptProperties();
+    const secret = props.getProperty('BRAIN_BOOK_SUBMISSION_TOKEN');
+    if (!secret) throw new Error('Integração não configurada.');
+    let synced = 0, failed = 0;
+    for (const item of items) {
+      if (!item.whatsapp || !item.email) continue;
+      try {
+        const response = UrlFetchApp.fetch(BRAIN_BOOK_INTAKE, {
+          method: 'post', contentType: 'application/json',
+          headers: {'x-ujn-book-token': secret},
+          payload: JSON.stringify({protocol: item.id,received_at: new Date(item.received).toISOString(),author_name: item.name,book_title: item.title,whatsapp: normalizeBookWhatsApp_(item.whatsapp),email: item.email,whatsapp_opt_in: false}),
+          followRedirects: false,muteHttpExceptions: true
+        });
+        if (response.getResponseCode() === 200 && JSON.parse(response.getContentText()).ok === true) synced++; else failed++;
+      } catch (_) { failed++; }
+    }
+    return {synced,failed};
   });
 }
