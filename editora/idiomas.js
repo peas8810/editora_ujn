@@ -239,6 +239,11 @@ Envie seu manuscrito para avaliação editorial. A equipe usará o e-mail inform
 Nome completo|Full name|Nombre completo
 E-mail|Email address|Correo electrónico
 WhatsApp (obrigatório)|WhatsApp (required)|WhatsApp (obligatorio)
+Autorizo receber avisos automáticos sobre esta proposta de livro pelo WhatsApp da Editora UJN. Posso cancelar a autorização solicitando à equipe editorial.|I agree to receive automated updates about this book proposal via UJN Publishing WhatsApp. I can withdraw my consent by contacting the editorial team.|Autorizo recibir avisos automáticos sobre esta propuesta de libro por WhatsApp de Editorial UJN. Puedo retirar mi autorización solicitándolo al equipo editorial.
+Cancelar avisos por WhatsApp|Cancel WhatsApp notifications|Cancelar avisos por WhatsApp
+Confirma o cancelamento dos avisos desta proposta?|Confirm cancellation of notifications for this proposal?|¿Confirma la cancelación de avisos de esta propuesta?
+Cancelando avisos…|Cancelling notifications…|Cancelando avisos…
+Avisos por WhatsApp cancelados.|WhatsApp notifications cancelled.|Avisos por WhatsApp cancelados.
 No Brasil, informe o número com DDD. Em outros países, use + e o código do país. A Editora usará o WhatsApp para acompanhar esta proposta.|For Brazilian numbers, include the area code. For other countries, start with + and the country code. UJN Publishing will use WhatsApp to follow up on this submission.|Para números de Brasil, incluya el código de área. Para otros países, empiece con + y el código del país. Editorial UJN usará WhatsApp para dar seguimiento a esta propuesta.
 Informe um WhatsApp válido com DDD ou código do país.|Enter a valid WhatsApp number with its area code or country code.|Ingrese un número de WhatsApp válido con código de área o de país.
 O manuscrito foi salvo, mas o WhatsApp ainda não foi registrado. Tente novamente nesta página.|Your manuscript was saved, but your WhatsApp number has yet to be registered. Try again on this page.|El manuscrito se guardó, pero el número de WhatsApp sigue pendiente de registro. Inténtelo de nuevo en esta página.
