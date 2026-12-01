@@ -1,7 +1,7 @@
 const SUBMISSION_TAB = 'Submissões de livros';
 const EDITORIAL_EMAIL = 'contato@ujn.ojsbr.com';
-const SUBMISSION_FIELDS = ['id', 'received', 'name', 'email', 'title', 'fileId', 'notification', 'status', 'amount', 'qrId', 'accepted', 'whatsapp', 'brainSynced'];
-const SUBMISSION_HEADERS = ['Protocolo', 'Recebido em', 'Nome', 'E-mail', 'Título', 'Arquivo no Drive', 'Aviso à editora', 'Situação', 'Custeio', 'QR Pix no Drive', 'Aceito em', 'WhatsApp', 'Registrado no Brain UJN'];
+const SUBMISSION_FIELDS = ['id', 'received', 'name', 'email', 'title', 'fileId', 'notification', 'status', 'amount', 'qrId', 'accepted', 'whatsapp', 'brainSynced', 'whatsappNoticeConsent'];
+const SUBMISSION_HEADERS = ['Protocolo', 'Recebido em', 'Nome', 'E-mail', 'Título', 'Arquivo no Drive', 'Aviso à editora', 'Situação', 'Custeio', 'QR Pix no Drive', 'Aceito em', 'WhatsApp', 'Registrado no Brain UJN', 'Autorização de avisos WhatsApp'];
 const BRAIN_BOOK_INTAKE = 'https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-book-submission-contact';
 const PIX_TYPES = ['image/png', 'image/jpeg'];
 const SUBMISSION_PENDING = 'Em análise';
@@ -81,12 +81,12 @@ function submitBookProposal(form) {
     const folder = submissionFolder_();
     const previous = folder.getFilesByName(id + '.pdf');
     const file = previous.hasNext() ? previous.next() : folder.createFile(document.blob.setName(id + '.pdf'));
-    const item = { id, received: new Date().toISOString(), name, email, title, fileId: file.getId(), notification: 'Pendente', status: SUBMISSION_PENDING, whatsapp };
+    const item = { id, received: new Date().toISOString(), name, email, title, fileId: file.getId(), notification: 'Pendente', status: SUBMISSION_PENDING, whatsapp, whatsappNoticeConsent: form.whatsappNoticeConsent === 'yes' ? 'Sim' : 'Não' };
     try {
       const result = Sheets.Spreadsheets.Values.append(
         { values: [SUBMISSION_FIELDS.map(key => item[key] || '')] },
         spreadsheet.getId(),
-        "'" + SUBMISSION_TAB + "'!A:M",
+        "'" + SUBMISSION_TAB + "'!A:N",
         { valueInputOption: 'RAW', insertDataOption: 'INSERT_ROWS' }
       );
       item.row = Number(result.updates.updatedRange.match(/!A(\d+):/)[1]);
@@ -161,7 +161,7 @@ function syncBookSubmissionContact_(sheet, item) {
       headers: { 'x-ujn-book-token': secret },
       payload: JSON.stringify({
         protocol: item.id, received_at: item.received, author_name: item.name,
-        book_title: item.title, whatsapp: item.whatsapp, accepted_at: accepted
+        book_title: item.title, whatsapp: item.whatsapp, accepted_at: accepted, whatsapp_opt_in: item.whatsappNoticeConsent === 'Sim'
       }),
       followRedirects: false,
       muteHttpExceptions: true
@@ -261,9 +261,13 @@ function submissionRecords_() {
   if (sheet) {
     const headers = sheet.getRange(1, 12, 1, 2);
     if (headers.getDisplayValues()[0].every(value => !value)) {
-      headers.setValues([SUBMISSION_HEADERS.slice(11)]);
+      headers.setValues([SUBMISSION_HEADERS.slice(11, 13)]);
       SpreadsheetApp.flush();
     }
+  }
+  if (sheet && !sheet.getRange(1, 14).getDisplayValue()) {
+    sheet.getRange(1, 14).setValue(SUBMISSION_HEADERS[13]);
+    SpreadsheetApp.flush();
   }
   const items = rows_(sheet, 1, SUBMISSION_HEADERS, SUBMISSION_FIELDS);
   return { spreadsheet, sheet, items };
@@ -296,4 +300,25 @@ function submissionTokenId_(token) {
     throw new Error('A sessão do formulário venceu. Recarregue a página e tente novamente.');
   }
   return match[1];
+}
+
+function revokeBookWhatsappNotices(id) {
+  authorize_();
+  return withSubmissionLock_(() => {
+    const { sheet, items } = submissionRecords_();
+    const item = items.find(record => record.id === id);
+    if (!item) throw new Error('Proposta não encontrada.');
+    const secret = PropertiesService.getScriptProperties().getProperty('BRAIN_BOOK_SUBMISSION_TOKEN');
+    if (!secret) throw new Error('Integração não configurada.');
+    const response = UrlFetchApp.fetch(BRAIN_BOOK_INTAKE, {
+      method: 'post', contentType: 'application/json',
+      headers: { 'x-ujn-book-token': secret },
+      payload: JSON.stringify({ action: 'revoke_notices', protocol: item.id }),
+      followRedirects: false, muteHttpExceptions: true
+    });
+    if (response.getResponseCode() !== 200 || JSON.parse(response.getContentText()).ok !== true) throw new Error('Não foi possível cancelar os avisos. Tente novamente.');
+    sheet.getRange(item.row, 14).setValue('Revogado');
+    SpreadsheetApp.flush();
+    return true;
+  });
 }
