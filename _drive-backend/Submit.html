@@ -17,6 +17,7 @@
     input,button{font:inherit;color:inherit;min-height:44px}
     input{width:100%;min-width:0;padding:8px 10px;border:1px solid #a5acb2;border-radius:6px;background:#fff}
     small{font-weight:400;color:#526174}
+    input[type="checkbox"]{width:20px;min-height:20px;accent-color:#123a66;margin:2px 0}.notice-consent{display:flex;align-items:flex-start;gap:10px;font-weight:400}
     button{justify-self:start;background:#123a66;color:white;border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
     button:disabled{opacity:.6}
     :focus-visible{outline:2px solid #123a66;outline-offset:3px}
@@ -47,6 +48,7 @@
       <label>WhatsApp (obrigatório)<input name="whatsapp" type="tel" autocomplete="tel" maxlength="32" placeholder="+55 (31) 99999-9999" aria-describedby="whatsapp-note" required>
         <small id="whatsapp-note">No Brasil, informe o número com DDD. Em outros países, use + e o código do país. A Editora usará o WhatsApp para acompanhar esta proposta.</small>
       </label>
+      <label class="notice-consent"><input type="checkbox" name="whatsappNoticeConsent" value="yes"><span>Autorizo receber avisos automáticos sobre esta proposta de livro pelo WhatsApp da Editora UJN. Posso cancelar a autorização solicitando à equipe editorial.</span></label>
       <label>Título do livro<input name="title" maxlength="250" required></label>
       <label>Manuscrito em PDF<input name="documentFile" type="file" accept="application/pdf,.pdf" aria-describedby="upload-note" required>
         <small id="upload-note">Até 20 MB. O arquivo fica disponível para a equipe editorial.</small>
@@ -57,7 +59,7 @@
     <p id="result" role="status" aria-live="polite"><? if (!token) { ?>O formulário ainda aguarda ativação. Fale com a equipe pelo <a href="https://wa.me/553189474110">WhatsApp</a>.<? } ?></p>
     <noscript><p>Ative o JavaScript para enviar a proposta.</p></noscript>
   </main>
-  <script src="https://publisherujn.com/editora/idiomas.js?v=2"></script>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=book-notices"></script>
   <script>
     const languageUi = window.editorialLanguage;
     const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));
