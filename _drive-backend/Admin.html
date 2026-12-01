@@ -92,7 +92,7 @@
       </form>
     </section>
   </main>
-  <script src="https://publisherujn.com/editora/idiomas.js?v=2"></script>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=book-notices"></script>
   <script>
     const languageUi = window.editorialLanguage;
     const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));
@@ -208,6 +208,12 @@
               setText(byId('accept-title'), 'Aceitar: {title}', { title: item.title });
               proposalForm.hidden = false;
               proposalForm.elements.amount.focus();
+            }));
+          }
+          if (item.whatsappNoticeConsent === 'Sim') {
+            actions.append(action('Cancelar avisos por WhatsApp', () => {
+              if (!confirm(text('Confirma o cancelamento dos avisos desta proposta?'))) return;
+              runProposal('revokeBookWhatsappNotices', [item.id], 'Cancelando avisos…', () => loadProposals('Avisos por WhatsApp cancelados.'));
             }));
           }
           if (item.whatsapp && !item.brainSynced) {
