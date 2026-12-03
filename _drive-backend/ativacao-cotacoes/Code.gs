@@ -455,11 +455,8 @@ function issueQuote(form){
     for(let i=0;i<files.length;i++)stored.push(folder.createFile(files[i].setName(protocol+'-fonte-'+(i+1)+'-'+files[i].getName())));
     const data=JSON.stringify({requester,subject,conditions,request,items,total,sourceIds:stored.map(f=>f.getId()),signer:QUOTE_SIGNER,issuer:Session.getActiveUser().getEmail(),timestamp:now.toISOString()});
     if(data.length>49000)throw new Error('Dados muito extensos. Reduza a descrição.');
-    const row=sheet.getLastRow()+1, changes=[];
-    if(row>sheet.getMaxRows())changes.push(extend_(sheet,1));
-    changes.push(cells_(sheet,row,[code,protocol,date,expiry,'Emitido',hash,pdf.getId(),data]));
     writeStarted=true;
-    Sheets.Spreadsheets.batchUpdate({requests:changes},sheet.getParent().getId());
+    Sheets.Spreadsheets.Values.append({values:[[code,protocol,date,expiry,'Emitido',hash,pdf.getId(),data]]},sheet.getParent().getId(),"'"+QUOTE_TAB+"'!A:H",{valueInputOption:'RAW',insertDataOption:'INSERT_ROWS'});
     return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry};
   }catch(e){
     if(!writeStarted){if(pdf)cleanup_(()=>pdf.setTrashed(true));stored.forEach(f=>cleanup_(()=>f.setTrashed(true)));}
@@ -527,3 +524,5 @@ function quoteQrPng_(value){
   const png=[137,80,78,71,13,10,26,10].concat(chunk('IHDR',u32(side).concat(u32(side),[8,0,0,0,0])),chunk('IDAT',z),chunk('IEND',[]));
   return Utilities.newBlob(png.map(v=>v>127?v-256:v),'image/png','validacao.png');
 }
+
+function initializeQuoteRegistry(){authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);try{const s=quoteSheet_(true);quoteFolder_();return 'Registro de cotações pronto: '+s.getName();}finally{lock.releaseLock();}}
