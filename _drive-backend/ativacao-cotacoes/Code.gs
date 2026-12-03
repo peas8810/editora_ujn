@@ -601,7 +601,7 @@ function commerceReadQuote_(code){
   return {v,data:JSON.parse(v[7])};
 }
 function commerceSet_(c,col,values){
-  Sheets.Spreadsheets.Values.update({values:[values.map(String)]},c.sheet.getParent().getId(),"'"+COMMERCE_TAB_+"'!"+col+c.row,{valueInputOption:'RAW'});
+  Sheets.Spreadsheets.Values.update({values:[values.map(String)]},c.sheet.getParent().getId(),"'"+COMMERCE_TAB_+"'!"+col+c.row+":"+String.fromCharCode(col.charCodeAt(0)+values.length-1)+c.row,{valueInputOption:'RAW'});
 }
 function commerceUpdate_(c,changes){
   const v=c.v.slice();for(const [k,val] of Object.entries(changes))v[Number(k)]=String(val);
@@ -609,7 +609,7 @@ function commerceUpdate_(c,changes){
   commerceSet_(c,'C',v.slice(2));c.v=v;
 }
 function commerceNotify_(code,q,event){
-  try{return quoteNotice_(code,q.data,event);}catch(e){return 'Pendente — aviso não confirmado';}
+  try{return quoteNotice_(code,{...q.data,protocol:q.v[1]},event);}catch(e){return 'Pendente — aviso não confirmado';}
 }
 
 function initializeQuoteCommerce(){
