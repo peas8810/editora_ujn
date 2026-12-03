@@ -6,5 +6,6 @@
   "quoteDownloadScriptUrl": "https://script.google.com/macros/s/AKfycbzJH8RHOFoyNWyx5SBpubY6ZVK3juj3FedQHRWRHLPQN2EMC6br6tXY37Qfnd8Al785/exec",
   "nativeDocumentsApi": "https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-editora-native-documents",
   "nativeDocumentsEnabled": true,
-  "nativeVerificationEnabled": true
+  "nativeVerificationEnabled": true,
+  "nativeQuoteIssuanceEnabled": false
 }
