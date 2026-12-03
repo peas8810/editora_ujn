@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pt-BR" data-language="<?= language ?>">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>Painel editorial | Editora UJN</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root{color-scheme:light;--navy:#123a66;--navy-dark:#0b2746;--orange:#fb8009;--paper:#f8f6ef;--card:#fffdf8;--ink:#1a2a3b;--muted:#526174;--line:#d8d9d4;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+    *,*::before,*::after{box-sizing:border-box} body{margin:0} [hidden]{display:none!important}
+    header{background:var(--card);border-top:3px solid var(--navy);border-bottom:1px solid var(--line);padding:14px max(18px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+    a{color:var(--navy);text-underline-offset:4px} header strong{display:flex;gap:10px;align-items:center;color:var(--navy-dark);font:1.55rem Georgia,serif;white-space:nowrap}header img{width:42px;height:42px;object-fit:contain}
+    main{width:min(1050px,calc(100% - 32px));margin:30px auto 60px}
+    section,.panel{padding:clamp(16px,4vw,30px);background:var(--card);border:1px solid var(--line);border-radius:8px}
+    #login{max-width:470px;margin:54px auto;border-top:2px solid var(--orange)} h1,h2,h3,p{margin:0} h1,h2{color:var(--navy-dark);font-family:Georgia,serif;font-weight:400;line-height:1.05}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.7rem}
+    p,small{color:var(--muted)} .subtitle{margin-top:9px;margin-bottom:16px}
+    form{display:grid;gap:15px} label{display:grid;gap:4px;font-size:.88rem;font-weight:650;min-width:0}
+    input,button,textarea,select{font:inherit;color:inherit}input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:white} textarea{resize:vertical}
+    button{border:1px solid var(--line);background:white;padding:8px 12px;border-radius:4px;font-weight:650;cursor:pointer}
+    button:hover{border-color:var(--navy)}button:disabled{opacity:.65;cursor:wait}
+    .primary{background:var(--navy);border-color:var(--navy);color:#fff}.primary:hover{background:var(--navy-dark)}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}
+    .panel + .panel{margin-top:15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}
+    .records{display:grid;gap:8px}.record{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:8px}
+    #status{min-height:1.5em;margin:0 auto 12px;max-width:1050px;color:var(--navy);font-weight:600}
+    .entry{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.entry:first-child{border-top:0}.entry h3{font-size:1rem}
+    .proposal{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.proposal p{margin:4px 0 9px}.proposal .actions{align-items:center}
+    #proposal-form{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+    #entries{margin-top:13px}.checkbox{display:flex;align-items:flex-start;gap:8px}.checkbox input{width:auto;margin-top:5px}
+    @media(max-width:660px){.grid,.record{grid-template-columns:1fr}.entry{flex-direction:column;align-items:flex-start}}
+    header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    [data-language-switch]{font:inherit;min-height:44px;margin-inline-start:auto;padding:6px 10px;border:1px solid #a5acb2;border-radius:6px;background:white;color:#123a66}
+    [data-language-switch]:focus-visible{outline:2px solid #123a66;outline-offset:3px}
+  </style>
+</head>
+<body>
+  <header><strong><img src="https://publisherujn.com/assets/ujn-logo.png" alt="" width="42" height="42">Editora UJN</strong><a href="https://publisherujn.com/editora/">Voltar ao catálogo</a>
+    <select data-language-switch aria-label="Idioma" hidden>
+      <option value="pt" lang="pt-BR">Português</option>
+      <option value="en" lang="en">English</option>
+      <option value="es" lang="es">Español</option>
+    </select>
+  </header>
+  <main>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section class="panel" aria-labelledby="proposal-title">
+      <div class="bar"><h2 id="proposal-title">Submissões de livros</h2><button id="reload-proposals" type="button">Consultar submissões</button></div>
+      <p class="subtitle" id="proposal-status" role="status">Consulte os manuscritos para avaliar novas propostas.</p>
+      <button id="setup-proposals" type="button" hidden>Preparar submissões</button>
+      <div id="proposals"></div>
+      <form id="proposal-form" hidden>
+        <h3 id="accept-title">Aceitar livro</h3>
+        <input name="proposalId" type="hidden">
+        <div class="grid">
+          <label>Valor do custeio em reais<input name="amount" inputmode="decimal" maxlength="18" placeholder="1300,00" required></label>
+          <label>QR Code Pix do banco (PNG ou JPG, até 2 MB)<input name="qrFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" required></label>
+        </div>
+        <label class="checkbox"><input name="confirmPix" type="checkbox" value="yes" required> Conferi o recebedor e o valor da cobrança no meu banco.</label>
+        <div class="actions"><button class="primary" type="submit">Aceitar e enviar e-mail com Pix</button><button id="cancel-proposal" type="button">Cancelar</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="bar"><h1>Painel editorial</h1><div class="actions"><button id="reload" type="button">Atualizar</button><button class="primary" id="new-book" type="button" disabled>Nova obra</button></div></div>
+      <div id="entries"></div>
+    </section>
+    <section class="panel" id="editor" hidden>
+      <h2 id="editor-title">Nova obra</h2>
+      <p class="subtitle">Preencha a ficha e anexe o PDF. O painel gera o link da página a partir do ISBN.</p>
+      <form id="book-form">
+        <input name="revision" type="hidden"><input name="records" type="hidden">
+        <div class="grid">
+          <label>ISBN<input name="isbn" maxlength="32" required></label>
+          <label>Título<input name="title" maxlength="250" required></label>
+          <label>Autoria ou organização<input name="authors" maxlength="1000"></label>
+          <label>Edição<input name="edition" maxlength="80"></label>
+          <label>Formato<input name="format" maxlength="80" list="formats"></label>
+          <datalist id="formats"><option>PDF</option><option>E-book</option><option value="Impresso">Impresso</option></datalist>
+          <label>Categoria<input name="category" maxlength="120"></label>
+          <label>Ano<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
+          <label>Páginas<input name="pages" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5"></label>
+          <label class="wide">Sinopse<textarea name="description" maxlength="10000" rows="4"></textarea></label>
+          <label>Livro em PDF (até 20 MB)<input name="documentFile" type="file" accept="application/pdf,.pdf"></label>
+          <label>Capa em JPG, PNG ou WebP (até 4 MB)<input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
+          <div class="wide actions" id="current-links"></div>
+          <label>Link oficial do ISBN<input name="isbnUrl" type="url" maxlength="2048"></label>
+          <label>Situação editorial<select name="status"><option value="Rascunho">Rascunho</option><option value="Publicado">Publicado</option></select></label>
+        </div>
+        <div class="records"><h3>Registros complementares</h3><div class="records" id="records"></div><div><button id="add-record" type="button">Adicionar registro</button></div></div>
+        <label id="consent" class="checkbox" hidden><input name="publicationConsent" type="checkbox" value="yes"> Autorizo a divulgação da ficha e dos arquivos desta obra.</label>
+        <div class="actions"><button class="primary" id="save" type="submit">Salvar rascunho</button><button id="cancel" type="button">Cancelar</button></div>
+      </form>
+    </section>
+    <section class="panel" id="quotes-panel" aria-labelledby="quotes-heading">
+  <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
+  <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
+  <p id="quote-status" role="status" aria-live="polite"></p>
+  <div id="quote-list"></div>
+  <form id="quote-form" hidden>
+    <div class="grid">
+      <label>Solicitante / instituição<input name="requester" required maxlength="250"></label>
+      <label>Objeto da cotação<input name="subject" required maxlength="250"></label>
+      <label class="wide">Descreva a solicitação<textarea name="request" rows="5" maxlength="25000"></textarea></label>
+      <label>Documento 1 (até 8 MB)<input type="file" name="source1" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
+      <label>Documento 2 (até 8 MB)<input type="file" name="source2" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
+      <label>Documento 3 (até 8 MB)<input type="file" name="source3" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
+    </div>
+    <div class="actions"><button type="button" id="quote-analyze">Analisar e sugerir orçamento</button><button type="button" id="quote-prices">Carregar preços do site</button></div>
+    <details id="quote-extracted" hidden><summary>Texto extraído e observações — revise</summary><p id="quote-warnings" style="white-space:pre-wrap"></p><textarea id="quote-source" readonly rows="8"></textarea></details>
+    <h3>Itens e valores</h3>
+    <div class="actions"><select id="quote-catalog" aria-label="Selecionar serviço tarifado"><option value="">Carregue os preços do site</option></select><button type="button" id="quote-add-price">Adicionar serviço</button><button type="button" id="quote-add-manual">Adicionar item manual</button></div>
+    <div id="quote-items" class="records"></div><strong id="quote-total">Total: R$ 0,00</strong>
+    <div class="grid">
+      <label>Validade em dias<input name="validDays" type="number" min="1" max="365" value="30" required></label>
+      <label class="wide">Condições comerciais<textarea name="conditions" required maxlength="4000" rows="4">Pagamento por Pix, conforme negociação. Prazos e execução sujeitos à aprovação editorial, confirmação do pagamento e recebimento dos materiais necessários.</textarea></label>
+    </div>
+    <p>Signatário: Pedro Emílio Amador Salomão · Editora UJN LTDA. A assinatura institucional é verificável por QR Code, mas não é assinatura qualificada ICP-Brasil.</p>
+    <input name="quoteItems" type="hidden">
+    <label class="checkbox"><input name="confirmIssue" type="checkbox" value="yes" required> Revisei itens, quantidades, valores, solicitante e condições. Autorizo a emissão deste documento em meu nome.</label>
+    <div class="actions"><button class="primary" type="submit">Emitir PDF assinado e QR Code</button><button type="button" id="quote-cancel">Fechar</button></div>
+  </form>
+</section>
+<script>
+(()=>{
+const q=id=>document.getElementById(id),form=q('quote-form'),items=q('quote-items'),status=q('quote-status'),catalog=q('quote-catalog');
+let prices=[],working=false;
+const money=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(c/100);
+const announce=t=>{status.textContent=t;};
+function run(method,arg,done){
+  if(working)return;
+  working=true;q('quotes-panel').querySelectorAll('button').forEach(b=>b.disabled=true);
+  const finish=()=>{working=false;q('quotes-panel').querySelectorAll('button').forEach(b=>b.disabled=false);};
+  const rpc=google.script.run.withSuccessHandler(v=>{finish();try{done(v);}catch(e){announce(e.message);}}).withFailureHandler(e=>{finish();announce(e.message||'Não foi possível concluir.');});
+  if(arg===undefined)rpc[method]();else rpc[method](arg);
+}
+function field(label,type,value){
+  const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type=type;i.value=value;i.required=true;l.append(i);return [l,i];
+}
+function add(item={name:'',qty:1,cents:0}){
+  const row=document.createElement('div');row.className='grid';row.style.borderBottom='1px solid var(--line)';row.style.paddingBottom='10px';
+  const [ln,n]=field('Serviço','text',item.name),[lq,qty]=field('Quantidade','number',item.qty),[lp,price]=field('Valor unitário (R$)','number',(item.cents/100).toFixed(2));
+  n.maxLength=300;qty.min=1;qty.max=10000;qty.step=1;price.min=0;price.max=1000000;price.step=.01;
+  n.dataset.item='name';qty.dataset.item='qty';price.dataset.item='price';
+  const b=document.createElement('button');b.type='button';b.textContent='Remover';b.onclick=()=>{row.remove();total();};
+  row.append(ln,lq,lp,b);items.append(row);row.oninput=()=>{form.elements.confirmIssue.checked=false;total();};total();
+}
+function getItems(){return [...items.children].map(r=>({name:r.querySelector('[data-item=name]').value.trim(),qty:Number(r.querySelector('[data-item=qty]').value),cents:Math.round(Number(r.querySelector('[data-item=price]').value)*100)}));}
+function total(){q('quote-total').textContent='Total: '+money(getItems().reduce((a,i)=>a+i.qty*i.cents,0));}
+function link(url,label){const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function history(rows){
+  const target=q('quote-list');target.replaceChildren();
+  if(!rows.length){announce('Nenhuma cotação emitida.');return;}
+  announce('Últimos '+rows.length+' orçamentos.');
+  for(const r of rows){
+    const d=document.createElement('div');d.className='proposal';
+    const h=document.createElement('h3');h.textContent=r.protocol+' — '+r.status;
+    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry;
+    const a=document.createElement('div');a.className='actions';a.append(link(r.pdfUrl,'Abrir PDF privado'),link(r.url,'Verificar QR Code'));
+    if(r.status!=='Revogado'){const b=document.createElement('button');b.type='button';b.textContent='Revogar';b.onclick=()=>{if(confirm('Revogar '+r.protocol+'? A verificação pública indicará revogação.'))run('revokeQuote',r.code,history);};a.append(b);}
+    d.append(h,p,a);target.append(d);
+  }
+}
+q('quote-new').onclick=()=>{form.hidden=false;form.scrollIntoView({behavior:'smooth'});};
+q('quote-cancel').onclick=()=>{form.hidden=true;};
+q('quote-history').onclick=()=>run('listQuotes',undefined,history);
+q('quote-prices').onclick=()=>run('quotePrices',undefined,v=>{prices=v;catalog.replaceChildren(new Option('Selecione um serviço',''));v.forEach((i,index)=>catalog.add(new Option(i.name+' — '+money(i.cents),String(index))));announce('Preços atuais carregados do site.');});
+q('quote-add-price').onclick=()=>{if(catalog.value==='')return;const p=prices[Number(catalog.value)];add({name:p.name,qty:1,cents:p.cents});};
+q('quote-add-manual').onclick=()=>add();
+q('quote-analyze').onclick=()=>{
+  if(items.children.length&&!confirm('Substituir os itens atuais pelas novas sugestões?'))return;
+  announce('Lendo os documentos e consultando a tabela pública…');
+  run('analyzeQuote',form,v=>{items.replaceChildren();v.items.forEach(add);total();q('quote-extracted').hidden=false;q('quote-source').value=v.source;q('quote-warnings').textContent=v.warnings.join('\n');form.elements.confirmIssue.checked=false;announce('Sugestão preparada. Confira o texto e os itens antes de emitir.');});
+};
+form.addEventListener('input',e=>{if(e.target.name!=='confirmIssue')form.elements.confirmIssue.checked=false;});
+form.onsubmit=e=>{
+  e.preventDefault();if(!form.reportValidity()||!getItems().length){announce('Preencha todos os campos e ao menos um item.');return;}
+  if(!confirm('Emitir a versão definitiva com assinatura institucional e QR de autenticação?'))return;
+  form.elements.quoteItems.value=JSON.stringify(getItems());
+  announce('Emitindo orçamento…');
+  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));q('quote-list').replaceChildren(d);});
+};
+})();
+</script>
+  </main>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=book-notices"></script>
+  <script>
+    const languageUi = window.editorialLanguage;
+    const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));
+    const setText = languageUi?.setText || ((element, source, fields) => { element.textContent = text(source, fields); });
+    const localizedUrl = languageUi?.localizedUrl || (value => value);
+    const catalogLink = document.querySelector('header a');
+    const updateCatalogLink = () => { catalogLink.href = localizedUrl(catalogLink.href); };
+    document.addEventListener('editorial-language-change', updateCatalogLink);
+    updateCatalogLink();
+    const byId = id => document.getElementById(id);
+    const form = byId('book-form');
+    const records = byId('records');
+    const field = name => form.elements.namedItem(name);
+    let loaded = false;
+    let busy = false;
+    let hasPdf = false;
+
+    function setStatus(message, fields) {
+      setText(byId('status'), message, fields);
+    }
+
+    function setBusy(value) {
+      busy = value;
+      document.querySelectorAll('button').forEach(button => { button.disabled = value; });
+      byId('new-book').disabled = value || !loaded;
+    }
+
+    function run(method, args, message, success) {
+      if (busy) return;
+      setBusy(true);
+      setStatus(message);
+      google.script.run.withFailureHandler(error => {
+        setBusy(false);
+        setStatus(error?.message?.replace(/^Error: /, '') || 'Não foi possível concluir a operação.');
+      }).withSuccessHandler(result => {
+        setBusy(false);
+        success(result);
+      })[method](...args);
+    }
+
+    function create(tag, text) {
+      const element = document.createElement(tag);
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function action(text, onClick) {
+      const button = create('button');
+      setText(button, text);
+      button.type = 'button';
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    const proposalForm = byId('proposal-form');
+    const proposalStatus = byId('proposal-status');
+    const localizedProposalDetails = [];
+    const localizedBookDetails = [];
+    document.addEventListener('editorial-language-change', () => {
+      localizedProposalDetails.forEach(update => update());
+      localizedBookDetails.forEach(update => update());
+      const publicPage = byId('current-links').querySelector('a[href^="https://publisherujn.com/"]');
+      if (publicPage) publicPage.href = localizedUrl(publicPage.href);
+    });
+
+    function runProposal(method, args, message, success) {
+      if (busy) return;
+      setBusy(true);
+      setText(proposalStatus, message);
+      google.script.run.withFailureHandler(error => {
+        setBusy(false);
+        setText(proposalStatus, error?.message?.replace(/^Error: /, '') || 'Não foi possível concluir a operação.');
+      }).withSuccessHandler(result => {
+        setBusy(false);
+        success(result);
+      })[method](...args);
+    }
+
+    function loadProposals(message) {
+      runProposal('listBookProposals', [], 'Consultando submissões…', result => {
+        byId('setup-proposals').hidden = result.configured;
+        const summary = result.items.length ? '{count} proposta(s) registrada(s).' : 'Nenhuma proposta registrada.';
+        setText(proposalStatus, message || (result.configured
+          ? summary : 'Prepare a pasta privada e a aba de submissões para iniciar.'), { count: result.items.length });
+        const list = byId('proposals');
+        list.replaceChildren();
+        localizedProposalDetails.length = 0;
+        for (const item of result.items) {
+          const entry = create('article');
+          entry.className = 'proposal';
+          const details = create('p');
+          function updateDetails() {
+            const date = new Date(item.received).toLocaleString(languageUi?.locale || 'pt-BR', { timeZone: 'America/Sao_Paulo' });
+            details.textContent = [text(item.status), item.amount, date,
+              item.whatsapp ? text(item.brainSynced ? 'WhatsApp registrado no Brain UJN' : 'WhatsApp pendente no Brain UJN') : '',
+              text('Aviso à editora: {status}', { status: text(item.notification) })].filter(Boolean).join(' · ');
+          }
+          entry.append(create('h3', item.title), create('p', [item.name, item.email, item.whatsapp].filter(Boolean).join(' · ')), details);
+          localizedProposalDetails.push(updateDetails);
+          updateDetails();
+          const actions = create('div');
+          actions.className = 'actions';
+          const documentLink = create('a');
+          setText(documentLink, 'Abrir manuscrito no Drive');
+          documentLink.href = 'https://drive.google.com/file/d/' + encodeURIComponent(item.fileId) + '/view';
+          documentLink.target = '_blank';
+          documentLink.rel = 'noopener';
+          actions.append(documentLink);
+          if (item.status === 'Em análise') {
+            actions.append(action('Preparar aceite', () => {
+              proposalForm.reset();
+              proposalForm.elements.proposalId.value = item.id;
+              setText(byId('accept-title'), 'Aceitar: {title}', { title: item.title });
+              proposalForm.hidden = false;
+              proposalForm.elements.amount.focus();
+            }));
+          }
+          if (item.whatsappNoticeConsent === 'Sim') {
+            actions.append(action('Cancelar avisos por WhatsApp', () => {
+              if (!confirm(text('Confirma o cancelamento dos avisos desta proposta?'))) return;
+              runProposal('revokeBookWhatsappNotices', [item.id], 'Cancelando avisos…', () => loadProposals('Avisos por WhatsApp cancelados.'));
+            }));
+          }
+          if (item.whatsapp && !item.brainSynced) {
+            actions.append(action('Registrar WhatsApp no Brain UJN', () => runProposal(
+              'retryBookProposalContact', [item.id], 'Registrando WhatsApp…', () => loadProposals('WhatsApp registrado no Brain UJN')
+            )));
+          } else if (item.notification !== 'Enviado') {
+            actions.append(action('Reenviar aviso à editora', () => runProposal(
+              'retryBookProposalNotice', [item.id], 'Enviando aviso…', () => loadProposals('Aviso enviado à editora.')
+            )));
+          }
+          entry.append(actions);
+          list.append(entry);
+        }
+      });
+    }
+
+    byId('reload-proposals').addEventListener('click', () => loadProposals());
+    byId('setup-proposals').addEventListener('click', () => runProposal(
+      'setupBookSubmissions', [], 'Preparando armazenamento privado…', () => loadProposals('Armazenamento de propostas preparado.')
+    ));
+    byId('cancel-proposal').addEventListener('click', () => {
+      proposalForm.hidden = true;
+      proposalForm.reset();
+      byId('reload-proposals').focus();
+    });
+    proposalForm.addEventListener('submit', event => {
+      event.preventDefault();
+      runProposal('acceptBookProposal', [proposalForm], 'Registrando aceite e enviando QR Code Pix…', () => {
+        proposalForm.hidden = true;
+        proposalForm.reset();
+        loadProposals('Aceite registrado. E-mail com o QR Code Pix enviado ao autor.');
+      });
+    });
+
+    function render(books) {
+      loaded = true;
+      setBusy(false);
+      const list = byId('entries');
+      list.replaceChildren();
+      localizedBookDetails.length = 0;
+      if (!books.length) {
+        const empty = create('p');
+        list.append(empty);
+        setText(empty, 'Nenhuma obra cadastrada.');
+      }
+      for (const book of books) {
+        const entry = create('article');
+        entry.className = 'entry';
+        const info = create('div');
+        const title = create('h3', book.title);
+        if (!book.title) setText(title, 'Sem título');
+        const details = create('p');
+        function updateDetails() {
+          details.textContent = [book.isbn || text('ISBN inválido'), book.authors, text(book.status)]
+            .filter(Boolean).join(' · ');
+        }
+        localizedBookDetails.push(updateDetails);
+        updateDetails();
+        info.append(title, details);
+        entry.append(info);
+        if (book.isbn) entry.append(action('Editar', () => openEditor(book)));
+        list.append(entry);
+      }
+    }
+
+    function addRecord(record = {}) {
+      const row = create('div');
+      row.className = 'record';
+      const fields = [
+        ['Tipo de registro', 'label', 'text', 100],
+        ['Código', 'code', 'text', 250],
+        ['Link oficial do registro', 'url', 'url', 2048],
+        ['Link do documento público', 'documentUrl', 'url', 2048]
+      ];
+      for (const [label, name, type, limit] of fields) {
+        const wrapper = create('label');
+        const caption = create('span');
+        setText(caption, label);
+        const input = create('input');
+        input.dataset.recordField = name;
+        input.type = type;
+        input.maxLength = limit;
+        input.value = record[name] || '';
+        wrapper.append(caption, input);
+        row.append(wrapper);
+      }
+      row.append(action('Remover registro', () => row.remove()));
+      records.append(row);
+      return row;
+    }
+
+    function updateStatusFields() {
+      const published = field('status').value === 'Publicado';
+      byId('consent').hidden = !published;
+      field('publicationConsent').required = published;
+      field('documentFile').required = published && !hasPdf;
+      setText(byId('save'), published ? 'Salvar e publicar' : 'Salvar rascunho');
+    }
+
+    function link(label, value, host) {
+      try {
+        const url = new URL(value);
+        if (url.protocol !== 'https:' || url.hostname !== host || url.username || url.password) return null;
+        const anchor = create('a');
+        setText(anchor, label);
+        anchor.href = host === 'publisherujn.com' ? localizedUrl(url.href) : url.href;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        return anchor;
+      } catch {
+        return null;
+      }
+    }
+
+    function openEditor(book) {
+      form.reset();
+      records.replaceChildren();
+      field('isbn').readOnly = Boolean(book);
+      field('revision').value = book?.revision || '';
+      for (const name of ['isbn', 'title', 'authors', 'edition', 'format', 'category', 'year', 'pages', 'description', 'isbnUrl']) {
+        field(name).value = book?.[name] ?? '';
+      }
+      field('status').value = /^publicad[oa]$/i.test(book?.status?.trim() || '') ? 'Publicado' : 'Rascunho';
+      const pdf = link('Abrir PDF atual', book?.documentUrl, 'drive.google.com');
+      const cover = link('Abrir capa atual', book?.coverUrl, 'drive.google.com');
+      const page = book && field('status').value === 'Publicado'
+        ? link('Abrir página pública', 'https://publisherujn.com/editora/livro/?isbn=' + book.isbn, 'publisherujn.com') : null;
+      byId('current-links').replaceChildren(...[pdf, cover, page].filter(Boolean));
+      hasPdf = Boolean(pdf);
+      book?.records.forEach(addRecord);
+      updateStatusFields();
+      setText(byId('editor-title'), book ? 'Editar obra' : 'Nova obra');
+      byId('editor').hidden = false;
+      field(book ? 'title' : 'isbn').focus();
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      for (const [name, maximum] of [['documentFile', 20], ['coverFile', 4]]) {
+        if (field(name).files[0]?.size > maximum * 1024 * 1024) {
+          setStatus('O arquivo excede o limite de {size} MB.', { size: maximum });
+          return;
+        }
+      }
+      field('records').value = JSON.stringify([...records.children].map(row =>
+        Object.fromEntries([...row.querySelectorAll('input')].map(input => [input.dataset.recordField, input.value.trim()]))
+      ));
+      const published = field('status').value === 'Publicado';
+      run('saveBook', [form], 'Enviando arquivos e salvando a ficha…', books => {
+        form.reset();
+        byId('editor').hidden = true;
+        render(books);
+        setStatus(published
+          ? 'Ficha salva e marcada como publicada. A página ficará disponível após a próxima sincronização.'
+          : 'Rascunho salvo. O catálogo será atualizado na próxima sincronização.');
+        byId('new-book').focus();
+      });
+    });
+
+    function reload() {
+      run('listBooks', [], 'Carregando as obras…', books => {
+        render(books);
+        setStatus('');
+      });
+    }
+
+    field('status').addEventListener('change', updateStatusFields);
+    byId('new-book').addEventListener('click', () => openEditor());
+    byId('add-record').addEventListener('click', () => addRecord().querySelector('input').focus());
+    byId('cancel').addEventListener('click', () => { byId('editor').hidden = true; form.reset(); byId('new-book').focus(); });
+    byId('reload').addEventListener('click', reload);
+    reload();
+  </script>
+</body>
+</html>
