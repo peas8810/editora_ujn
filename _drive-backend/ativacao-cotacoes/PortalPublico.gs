@@ -412,3 +412,32 @@ function grantNativeQuoteRead_(pdf){
     return true;
   }catch(e){console.warn('Permissão de leitura do PDF para consulta nativa não concedida. Emissão preservada.');return false;}
 }
+
+
+// Native quotation bridge. Only authenticated server-to-server calls, no admin methods.
+function doPost(e){
+  const reply=x=>ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON);
+  const raw=e&&e.postData&&e.postData.contents||'';
+  if(!raw||raw.length>17*1024*1024)return reply({ok:false,error:'Solicitação inválida.'});
+  try{
+    const secret=PropertiesService.getScriptProperties().getProperty('UJN_EDITORA_QUOTE_BRIDGE_SECRET')||'';
+    if(!/^[a-fA-F0-9]{64}$/.test(secret))return reply({ok:false,error:'Integração ainda não configurada.'});
+    const envelope=JSON.parse(raw),ts=String(envelope.ts||''),nonce=String(envelope.nonce||''),payload=envelope.payload,sig=String(envelope.signature||'');
+    if(!/^\d{13}$/.test(ts)||Math.abs(Date.now()-Number(ts))>180000||!/^[a-f0-9]{32}$/.test(nonce)||!/^[a-f0-9]{64}$/.test(sig)||typeof payload!=='string')throw Error('auth');
+    const expected=Utilities.computeHmacSha256Signature(ts+'\n'+nonce+'\n'+payload,secret,Utilities.Charset.UTF_8).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+    let diff=0;for(let i=0;i<64;i++)diff|=expected.charCodeAt(i)^sig.charCodeAt(i);if(diff)throw Error('auth');
+    const lock=LockService.getScriptLock();lock.waitLock(5000);
+    try{const cache=CacheService.getScriptCache(),key='quote_bridge_'+nonce;if(cache.get(key))throw Error('replay');cache.put(key,'1',600);}finally{lock.releaseLock();}
+    const b=JSON.parse(payload),action=b.action;
+    if(action==='catalog')return reply({ok:true,data:getPublicQuoteCatalog()});
+    if(!['analyze','issue','review'].includes(action)||!b.form||typeof b.form!=='object')throw Error('action');
+    const f={},limits={requester:120,email:200,whatsapp:32,request:12000,consent:3,whatsappNoticeConsent:3,weeklyReminderConsent:3,confirmScope:3,website:200,quoteItems:12000};
+    Object.keys(limits).forEach(k=>{const v=b.form[k];if(v!==undefined){if(typeof v!=='string'||v.length>limits[k])throw Error('field');f[k]=v;}});
+    if(f.website||f.consent!=='yes')throw Error('consent');
+    const types=['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','image/png','image/jpeg','text/plain'];
+    let total=0;
+    ['source1','source2','source3'].forEach(k=>{const x=b.form[k];if(!x)return;if(typeof x.name!=='string'||x.name.length>160||!types.includes(x.type)||typeof x.base64!=='string'||x.base64.length>11184812)throw Error('file');const bytes=Utilities.base64Decode(x.base64);total+=bytes.length;if(bytes.length>8*1024*1024||total>12*1024*1024)throw Error('size');f[k]=Utilities.newBlob(bytes,x.type,x.name.replace(/[\x00-\x1f\/\\]/g,'_'));});
+    try{const data=action==='analyze'?suggestPublicQuote(f):action==='issue'?issuePublicQuote(f):submitPublicQuoteForReview(f);return reply({ok:true,data});}
+    catch(err){const msg=String(err.message||'').slice(0,300);return reply({ok:false,error:/^(Informe|Preencha|Confirme|Selecione|Use PDF|Autorize|Descreva|Serviço|Valor|A tabela|Limite diário|Falha na etapa|Não foi possível confirmar|E-mail|Nome|Dados muito)/.test(msg)?msg:'Não foi possível concluir. Consulte a Editora antes de repetir a emissão.'});}
+  }catch(err){return reply({ok:false,error:'Solicitação não autorizada ou inválida.'});}
+}
