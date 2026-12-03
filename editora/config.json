@@ -2,5 +2,6 @@
   "appsScriptUrl": "https://script.google.com/macros/s/AKfycbyC1lthpUFSEOL0CPM5_LLshjSRbZFHzf-6ePFfWo6g9f_kt92xie4beEglSUE_PIFT-A/exec",
   "submissionScriptUrl": null,
   "quoteVerificationScriptUrl": "https://script.google.com/macros/s/AKfycbx-obmVer7OVyGdRtZGqhDMrK7zI8SvtSHlIsXqZP_XSN1hh_QDSRAjx644kFBo0cWVlQ/exec",
-  "publicQuoteScriptUrl": "https://script.google.com/macros/s/AKfycbx-obmVer7OVyGdRtZGqhDMrK7zI8SvtSHlIsXqZP_XSN1hh_QDSRAjx644kFBo0cWVlQ/exec"
+  "publicQuoteScriptUrl": "https://script.google.com/macros/s/AKfycbx-obmVer7OVyGdRtZGqhDMrK7zI8SvtSHlIsXqZP_XSN1hh_QDSRAjx644kFBo0cWVlQ/exec",
+  "quoteDownloadScriptUrl": null
 }
