@@ -348,3 +348,25 @@ function resendQuoteDocument(input){
     return {code:quoteDownloadCodeText_(d.downloadCode),state:channel==='email'?d.emailState:d.downloadNoticeState};
   }finally{lock.releaseLock();}
 }
+
+
+// Private, read-only contact directory derived from existing quotation records.
+function quoteContactRows_(values){
+  const rows=[];let skipped=0;
+  for(const v of values){
+    if(!v[0])continue;
+    let d;try{d=JSON.parse(v[7]);if(!d||typeof d!=='object')throw Error('invalid');}catch(e){skipped++;continue;}
+    const str=x=>typeof x==='string'?x:'';
+    const name=str(d.requester),email=str(d.email),phone=str(d.whatsapp);
+    if(!name&&!email&&!phone){skipped++;continue;}
+    rows.push({name,email,phone,protocol:str(v[1]),date:str(v[2]),status:str(v[4]),origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',timestamp:str(d.timestamp),optIn:d.whatsappOptIn===true,weekly:d.whatsappOptIn===true&&d.weeklyReminderOptIn===true&&d.remindersStopped!==true,notice:str(d.whatsappState),emailState:str(d.emailState)});
+  }
+  rows.sort((a,b)=>(b.timestamp||b.date).localeCompare(a.timestamp||a.date)||b.protocol.localeCompare(a.protocol));
+  return {rows,skipped};
+}
+function listQuoteContacts(){
+  authorize_();
+  const s=quoteSheet_(false);
+  if(!s||s.getLastRow()<2)return {rows:[],skipped:0};
+  return quoteContactRows_(s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues());
+}

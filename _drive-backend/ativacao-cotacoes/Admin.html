@@ -29,6 +29,7 @@
     #proposal-form{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
     #entries{margin-top:13px}.checkbox{display:flex;align-items:flex-start;gap:8px}.checkbox input{width:auto;margin-top:5px}
     @media(max-width:660px){.grid,.record{grid-template-columns:1fr}.entry{flex-direction:column;align-items:flex-start}}
+    .contact-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.contact-stats>div{background:white;border:1px solid var(--line);border-radius:6px;padding:12px}.contact-stats strong{display:block;font-size:1.4rem;color:var(--navy)}.contact-scroll{overflow-x:auto}.contact-table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:750px}.contact-table th,.contact-table td{text-align:left;padding:10px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.contact-table th{background:#edf1f5;color:var(--navy)}.contact-table td p{font-size:.8rem;margin-top:4px}.contact-table td:nth-child(2){max-width:220px}#quote-contacts-panel{scroll-margin-top:16px}
     .admin-nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.admin-nav a{display:inline-flex;align-items:center;padding:10px 14px;background:white;border:1px solid var(--line);border-radius:5px;text-decoration:none;font-weight:650}.admin-nav a.primary{background:var(--navy);color:white}.admin-identity{font-size:.9rem;overflow-wrap:anywhere;margin-top:8px}#quotes-panel{scroll-margin-top:16px}header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
     [data-language-switch]{font:inherit;min-height:44px;margin-inline-start:auto;padding:6px 10px;border:1px solid #a5acb2;border-radius:6px;background:white;color:#123a66}
     [data-language-switch]:focus-visible{outline:2px solid #123a66;outline-offset:3px}
@@ -43,7 +44,7 @@
     </select>
   </header>
   <main>
-    <section class="panel" aria-labelledby="admin-title"><h1 id="admin-title">Administração da Editora UJN</h1><p id="admin-identity" class="admin-identity" role="status">Validando acesso administrativo…</p><nav class="admin-nav" aria-label="Áreas administrativas"><a class="primary" href="#quotes-panel" target="_self">Cotações e orçamentos</a><a href="#book-submissions" target="_self">Submissões de livros</a><a href="#book-catalog" target="_self">Catálogo de obras</a></nav><small>Versão ADM 4 · 03/12/2026</small></section><p id="status" role="status" aria-live="polite"></p>
+    <section class="panel" aria-labelledby="admin-title"><h1 id="admin-title">Administração da Editora UJN</h1><p id="admin-identity" class="admin-identity" role="status">Validando acesso administrativo…</p><nav class="admin-nav" aria-label="Áreas administrativas"><a class="primary" href="#quotes-panel" target="_self">Cotações e orçamentos</a><a id="nav-quote-contacts" href="#quote-contacts-panel" target="_self">Contatos de orçamentos</a><a href="#book-submissions" target="_self">Submissões de livros</a><a href="#book-catalog" target="_self">Catálogo de obras</a></nav><small>Versão ADM 5 · 03/12/2026</small></section><p id="status" role="status" aria-live="polite"></p>
     <section class="panel" id="quotes-panel" aria-labelledby="quotes-heading">
   <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
   <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
@@ -155,6 +156,50 @@ form.onsubmit=e=>{
 };
 })();
 </script>
+
+    <section class="panel" id="quote-contacts-panel" aria-labelledby="quote-contacts-heading">
+      <div class="bar"><h2 id="quote-contacts-heading">Contatos de orçamentos</h2><div class="actions"><button id="contacts-refresh" type="button">Atualizar contatos</button><button id="contacts-export" type="button" disabled>Exportar CSV</button></div></div>
+      <p class="subtitle">Cadastro privado dos solicitantes, atualizado a partir das solicitações registradas e dos PDFs emitidos. Não concede autorização de marketing.</p>
+      <p id="contacts-status" role="status" aria-live="polite">Selecione Atualizar contatos para consultar os registros.</p>
+      <div id="contacts-content" hidden>
+        <div class="contact-stats"><div><small>Cadastros distintos</small><strong id="contacts-count">0</strong></div><div><small>Solicitações registradas</small><strong id="contacts-total">0</strong></div><div><small>Com e-mail e WhatsApp</small><strong id="contacts-complete">0</strong></div></div>
+        <div class="grid"><label>Buscar nome, e-mail, telefone ou protocolo<input id="contacts-search" type="search" placeholder="Pesquisar contatos"></label><label>Visualização<select id="contacts-view"><option value="unique">Cadastros agrupados</option><option value="all">Todas as solicitações</option></select></label></div>
+        <p id="contacts-matches" style="margin:12px 0" role="status"></p>
+        <div class="contact-scroll"><table class="contact-table"><thead><tr><th>Nome / instituição</th><th>E-mail</th><th>WhatsApp</th><th>Orçamentos / protocolos</th><th>Último registro</th><th>Avisos do registro</th></tr></thead><tbody id="contacts-body"></tbody></table></div>
+        <p class="subtitle">As autorizações são específicas de cada orçamento. Os cadastros são agrupados apenas quando nome, e-mail e telefone coincidem; registros incompletos permanecem separados.</p>
+      </div>
+    </section>
+<script>
+(()=>{
+  const e=id=>document.getElementById(id);let records=[],busy=false,skipped=0,visible=[];
+  const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+  const digits=x=>String(x||'').replace(/\D/g,'');
+  function group(rows){const m=new Map();for(const r of rows){const n=norm(r.name),mail=norm(r.email),phone=digits(r.phone);const key=n&&mail&&phone?JSON.stringify([n,mail,phone]):'record:'+r.protocol;if(!m.has(key))m.set(key,{latest:r,entries:[]});m.get(key).entries.push(r);}return Array.from(m.values());}
+  const textStatus=r=>r.optIn?(r.weekly?'Movimentações e lembretes autorizados':'Movimentações autorizadas'):'Sem autorização de WhatsApp';
+  function render(){
+    const grouped=group(records);e('contacts-count').textContent=grouped.length;e('contacts-total').textContent=records.length;e('contacts-complete').textContent=grouped.filter(g=>g.latest.email&&g.latest.phone).length;
+    const term=norm(e('contacts-search').value),num=digits(term),queryPhone=/^[+\d().\s-]+$/.test(term)&&num.length>=3;
+    const mode=e('contacts-view').value;
+    const groups=mode==='all'?records.map(r=>({latest:r,entries:[r]})):grouped;
+    visible=groups.filter(g=>!term||g.entries.some(r=>norm([r.name,r.email,r.phone,r.protocol].join(' ')).includes(term)||(queryPhone&&digits(r.phone).includes(num))));
+    e('contacts-matches').textContent=visible.length+' '+(mode==='all'?'solicitações':'cadastros')+' encontrados'+(skipped?' · '+skipped+' registros incompletos ou inválidos ignorados':'')+'.';
+    const body=e('contacts-body');body.replaceChildren();
+    for(const g of visible){
+      const r=g.latest,tr=document.createElement('tr');const cell=x=>{const td=document.createElement('td');td.textContent=x||'—';tr.append(td);return td;};
+      cell(r.name);cell(r.email);cell(r.phone);
+      const pc=cell('');pc.textContent='';const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=g.entries.length+' registro(s)';details.append(summary);
+      for(const item of g.entries){const p=document.createElement('p');p.textContent=item.protocol+' · '+item.status+' · '+item.origin;details.append(p);}
+      pc.append(details);cell(r.date);cell(textStatus(r));body.append(tr);
+    }
+    e('contacts-export').disabled=!visible.length;
+  }
+  function load(){if(busy)return;busy=true;e('contacts-refresh').disabled=true;e('contacts-export').disabled=true;e('contacts-status').textContent='Carregando contatos registrados…';google.script.run.withSuccessHandler(v=>{busy=false;e('contacts-refresh').disabled=false;records=Array.isArray(v.rows)?v.rows:[];skipped=Number(v.skipped)||0;e('contacts-content').hidden=false;e('contacts-status').textContent='Cadastro atualizado.';render();}).withFailureHandler(err=>{busy=false;e('contacts-refresh').disabled=false;e('contacts-status').textContent=err.message||'Não foi possível consultar o cadastro.';}).listQuoteContacts();}
+  e('contacts-refresh').onclick=load;e('contacts-search').oninput=render;e('contacts-view').onchange=render;
+  e('contacts-export').onclick=()=>{const clean=x=>{let s=String(x??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};const lines=[['Nome / instituição','E-mail','WhatsApp','Quantidade de registros','Protocolos','Último registro','Autorização no último registro'],...visible.map(g=>[g.latest.name,g.latest.email,g.latest.phone,g.entries.length,g.entries.map(r=>r.protocol).join(' | '),g.latest.date,textStatus(g.latest)])];const csv=lines.map(r=>r.map(clean).join(';')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='contatos-orcamentos-ujn.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+  e('nav-quote-contacts').addEventListener('click',load);load();
+})();
+</script>
+
     <section class="panel" id="book-submissions" aria-labelledby="proposal-title">
       <div class="bar"><h2 id="proposal-title">Submissões de livros</h2><button id="reload-proposals" type="button">Consultar submissões</button></div>
       <p class="subtitle" id="proposal-status" role="status">Consulte os manuscritos para avaliar novas propostas.</p>
