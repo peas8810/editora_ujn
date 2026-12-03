@@ -30,6 +30,7 @@
     #entries{margin-top:13px}.checkbox{display:flex;align-items:flex-start;gap:8px}.checkbox input{width:auto;margin-top:5px}
     @media(max-width:660px){.grid,.record{grid-template-columns:1fr}.entry{flex-direction:column;align-items:flex-start}}
     .contact-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.contact-stats>div{background:white;border:1px solid var(--line);border-radius:6px;padding:12px}.contact-stats strong{display:block;font-size:1.4rem;color:var(--navy)}.contact-scroll{overflow-x:auto}.contact-table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:750px}.contact-table th,.contact-table td{text-align:left;padding:10px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.contact-table th{background:#edf1f5;color:var(--navy)}.contact-table td p{font-size:.8rem;margin-top:4px}.contact-table td:nth-child(2){max-width:220px}#quote-contacts-panel{scroll-margin-top:16px}
+    main{width:min(1440px,calc(100% - 36px))}.admin-heading{margin-bottom:18px}.admin-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}.admin-sidebar{position:sticky;top:14px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:8px}.admin-sidebar .admin-nav{display:grid;gap:6px;margin:0}.admin-sidebar .admin-nav button{border:1px solid transparent;text-align:left;min-height:44px;background:transparent;white-space:normal;line-height:1.3}.admin-sidebar .admin-nav button[aria-pressed=true]{background:var(--navy);color:white}.admin-sidebar .admin-nav button:hover{border-color:var(--navy)}.admin-public-links{display:grid;gap:9px;margin-top:18px;border-top:1px solid var(--line);padding:14px 8px 4px;font-size:.87rem}.admin-public-links small{font-weight:bold;text-transform:uppercase;letter-spacing:.08em}.admin-workspace{min-width:0}.admin-workspace>.panel{margin-top:0}.dashboard-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.dashboard-metrics>button,.dashboard-metrics>div{background:white;border:1px solid var(--line);border-radius:8px;padding:16px;text-align:left;min-width:0}.dashboard-metrics strong{display:block;font-size:2rem;color:var(--navy);font-weight:700}.dashboard-metrics small{display:block;font-weight:600}.admin-workspace #status:empty{display:none}@media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static}.admin-sidebar .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-public-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.admin-public-links small{flex-basis:100%}}
     .admin-nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.admin-nav a{display:inline-flex;align-items:center;padding:10px 14px;background:white;border:1px solid var(--line);border-radius:5px;text-decoration:none;font-weight:650}.admin-nav a.primary{background:var(--navy);color:white}.admin-identity{font-size:.9rem;overflow-wrap:anywhere;margin-top:8px}#quotes-panel{scroll-margin-top:16px}header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
     [data-language-switch]{font:inherit;min-height:44px;margin-inline-start:auto;padding:6px 10px;border:1px solid #a5acb2;border-radius:6px;background:white;color:#123a66}
     [data-language-switch]:focus-visible{outline:2px solid #123a66;outline-offset:3px}
@@ -44,8 +45,26 @@
     </select>
   </header>
   <main>
-    <section class="panel" aria-labelledby="admin-title"><h1 id="admin-title">Administração da Editora UJN</h1><p id="admin-identity" class="admin-identity" role="status">Validando acesso administrativo…</p><nav class="admin-nav" aria-label="Áreas administrativas"><a class="primary" href="#quotes-panel" target="_self">Cotações e orçamentos</a><a id="nav-quote-contacts" href="#quote-contacts-panel" target="_self">Contatos de orçamentos</a><a href="#book-submissions" target="_self">Submissões de livros</a><a href="#book-catalog" target="_self">Catálogo de obras</a></nav><small>Versão ADM 5 · 03/12/2026</small></section><p id="status" role="status" aria-live="polite"></p>
-    <section class="panel" id="quotes-panel" aria-labelledby="quotes-heading">
+    <section class="panel admin-heading" aria-labelledby="admin-title"><div class="bar"><div><h1 id="admin-title">Administração da Editora UJN</h1><p id="admin-identity" class="admin-identity" role="status">Validando acesso administrativo…</p></div><a href="https://publisherujn.com/editora/administracao/" target="_top">Voltar à entrada administrativa</a></div><small>Versão ADM 6 · 03/12/2026</small></section>
+    <div class="admin-layout"><aside class="admin-sidebar"><nav class="admin-nav" aria-label="Áreas administrativas">
+      <button type="button" data-admin-section="overview-panel" aria-pressed="true">Visão geral</button>
+      <button type="button" data-admin-section="quotes-panel" aria-pressed="false">Cotações e orçamentos</button>
+      <button type="button" id="nav-quote-contacts" data-admin-section="quote-contacts-panel" aria-pressed="false">Contatos de orçamentos</button>
+      <button type="button" data-admin-section="book-submissions" aria-pressed="false">Submissões de livros</button>
+      <button type="button" data-admin-section="book-workspace" aria-pressed="false">Catálogo de obras</button>
+      <button type="button" data-admin-section="notice-panel" aria-pressed="false">Avisos e lembretes</button>
+    </nav><div class="admin-public-links"><small>Acessos públicos</small><a href="https://publisherujn.com/editora/orcamento/" target="_blank" rel="noopener">Central de Orçamentos</a><a href="https://publisherujn.com/editora/orcamento/#recover-title" target="_blank" rel="noopener">Recuperar PDF</a><a href="https://publisherujn.com/editora/validar/" target="_blank" rel="noopener">Verificar autenticidade</a><a href="https://publisherujn.com/editora/" target="_top">Voltar ao site</a></div></aside>
+    <div class="admin-workspace"><p id="status" role="status" aria-live="polite"></p>
+    <section class="panel" id="overview-panel" aria-labelledby="overview-heading"><div class="bar"><h2 id="overview-heading">Visão geral</h2><button type="button" id="overview-refresh">Atualizar indicadores</button></div><p class="subtitle" id="overview-status" role="status">Consultando os registros da Editora…</p><div class="dashboard-metrics">
+    <button type="button" data-admin-section="quotes-panel"><small>Orçamentos emitidos</small><strong id="metric-issued">—</strong></button>
+    <button type="button" data-admin-section="quotes-panel"><small>Em análise</small><strong id="metric-review">—</strong></button>
+    <button type="button" data-admin-section="quote-contacts-panel"><small>Cadastros de contatos</small><strong id="metric-contacts">—</strong></button>
+    <button type="button" data-admin-section="book-submissions"><small>Solicitações de livros</small><strong id="metric-submissions">—</strong></button>
+    <button type="button" data-admin-section="book-workspace"><small>Obras cadastradas</small><strong id="metric-bookCount">—</strong></button>
+    <button type="button" data-admin-section="notice-panel"><small>E-mails sem confirmação</small><strong id="metric-unconfirmedEmail">—</strong></button></div>
+    <p class="subtitle">Selecione uma área no menu para gerenciar os respectivos processos.</p></section>
+    <section class="panel" id="notice-panel" hidden aria-labelledby="notice-heading"><div class="bar"><h2 id="notice-heading">Avisos e lembretes</h2><button id="notice-refresh" type="button">Atualizar indicadores</button></div><p class="subtitle">Acompanhe o registro das notificações de orçamento. A aceitação pela API não comprova entrega ou leitura. Lembretes elegíveis não comprovam que o acionador está ativo.</p><div class="dashboard-metrics"><div><small>Orçamentos com aviso aceito pela API</small><strong id="metric-accepted">—</strong></div><div><small>Lembretes elegíveis</small><strong id="metric-eligible">—</strong></div></div><p id="notice-status" class="subtitle" role="status"></p><div class="contact-scroll"><table class="contact-table"><thead><tr><th>Protocolo</th><th>E-mail</th><th>WhatsApp</th><th>Aviso de código</th><th>Lembretes</th></tr></thead><tbody id="notice-body"></tbody></table></div><button type="button" data-admin-section="quotes-panel" style="margin-top:15px">Gerenciar orçamentos e avisos</button></section>
+    <section class="panel" id="quotes-panel" hidden aria-labelledby="quotes-heading">
   <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
   <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
   <p id="quote-status" role="status" aria-live="polite"></p>
@@ -157,7 +176,7 @@ form.onsubmit=e=>{
 })();
 </script>
 
-    <section class="panel" id="quote-contacts-panel" aria-labelledby="quote-contacts-heading">
+    <section class="panel" id="quote-contacts-panel" hidden aria-labelledby="quote-contacts-heading">
       <div class="bar"><h2 id="quote-contacts-heading">Contatos de orçamentos</h2><div class="actions"><button id="contacts-refresh" type="button">Atualizar contatos</button><button id="contacts-export" type="button" disabled>Exportar CSV</button></div></div>
       <p class="subtitle">Cadastro privado dos solicitantes, atualizado a partir das solicitações registradas e dos PDFs emitidos. Não concede autorização de marketing.</p>
       <p id="contacts-status" role="status" aria-live="polite">Selecione Atualizar contatos para consultar os registros.</p>
@@ -200,7 +219,7 @@ form.onsubmit=e=>{
 })();
 </script>
 
-    <section class="panel" id="book-submissions" aria-labelledby="proposal-title">
+    <section class="panel" id="book-submissions" hidden aria-labelledby="proposal-title">
       <div class="bar"><h2 id="proposal-title">Submissões de livros</h2><button id="reload-proposals" type="button">Consultar submissões</button></div>
       <p class="subtitle" id="proposal-status" role="status">Consulte os manuscritos para avaliar novas propostas.</p>
       <button id="setup-proposals" type="button" hidden>Preparar submissões</button>
@@ -216,7 +235,7 @@ form.onsubmit=e=>{
         <div class="actions"><button class="primary" type="submit">Aceitar e enviar e-mail com Pix</button><button id="cancel-proposal" type="button">Cancelar</button></div>
       </form>
     </section>
-    <section class="panel" id="book-catalog">
+    <div id="book-workspace" hidden><section class="panel" id="book-catalog">
       <div class="bar"><h2>Catálogo de obras</h2><div class="actions"><button id="reload" type="button">Atualizar</button><button class="primary" id="new-book" type="button" disabled>Nova obra</button></div></div>
       <div id="entries"></div>
     </section>
@@ -248,9 +267,10 @@ form.onsubmit=e=>{
       </form>
     </section>
 
+    </div></div></div>
   </main>
   <script>google.script.run.withSuccessHandler(v=>{document.getElementById('admin-identity').textContent=v.role+' · '+v.email+' · '+v.release;}).withFailureHandler(()=>{document.getElementById('admin-identity').textContent='Não foi possível confirmar a sessão administrativa. Confira a conta Google e a versão da implantação.';}).adminPanelStatus();</script>
-  <script src="https://publisherujn.com/editora/idiomas.js?v=book-notices"></script>
+  <script src="https://publisherujn.com/editora/idiomas.js?v=gestao6"></script>
   <script>
     const languageUi = window.editorialLanguage;
     const text = languageUi?.text || ((source, fields = {}) => source.replace(/\{(\w+)\}/g, (match, field) => fields[field] ?? match));
@@ -546,5 +566,16 @@ form.onsubmit=e=>{
     byId('reload').addEventListener('click', reload);
     reload();
   </script>
+
+<script>
+(()=>{
+ const e=id=>document.getElementById(id),tabs=['overview-panel','quotes-panel','quote-contacts-panel','book-submissions','book-workspace','notice-panel'];
+ let loading=false;
+ const buttons=[...document.querySelectorAll('[data-admin-section]')];
+ function show(id){if(!tabs.includes(id))return;tabs.forEach(t=>{e(t).hidden=t!==id;});document.querySelectorAll('.admin-sidebar [data-admin-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.adminSection===id)));if(id==='overview-panel'||id==='notice-panel')refresh();else if(id==='quotes-panel')e('quote-history').click();else if(id==='quote-contacts-panel'&&!e('contacts-refresh').disabled)e('contacts-refresh').click();else if(id==='book-submissions')e('reload-proposals').click();else if(id==='book-workspace')e('reload').click();}
+ function refresh(){if(loading)return;loading=true;e('overview-refresh').disabled=true;e('notice-refresh').disabled=true;const fin=()=>{loading=false;e('overview-refresh').disabled=false;e('notice-refresh').disabled=false;};google.script.run.withSuccessHandler(v=>{fin();for(const k of ['issued','review','contacts','submissions','bookCount','accepted','eligible','unconfirmedEmail'])e('metric-'+k).textContent=v[k]??'—';const msg=v.errors?.length?'Dados parcialmente disponíveis: '+v.errors.join(' · '):'Indicadores atualizados a partir dos registros privados.';e('overview-status').textContent=msg;e('notice-status').textContent=msg+' Últimos '+v.noticeRows.length+' registros.';const body=e('notice-body');body.replaceChildren();for(const r of v.noticeRows){const tr=document.createElement('tr');for(const value of [r.protocol,r.email,r.whatsapp,r.downloadNotice,[r.reminder,r.last].filter(Boolean).join(' · ')]){const td=document.createElement('td');td.textContent=value||'—';tr.append(td);}body.append(tr);}}).withFailureHandler(err=>{fin();e('overview-status').textContent=err.message||'Não foi possível consultar os indicadores.';e('notice-status').textContent=e('overview-status').textContent;}).adminOverview();}
+ buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.adminSection)));e('overview-refresh').onclick=refresh;e('notice-refresh').onclick=refresh;refresh();
+})();
+</script>
 </body>
 </html>

@@ -105,7 +105,7 @@ function saveBook(form) {
 }
 
 const ADMIN_MASTER_EMAIL_ = 'peas8810@gmail.com';
-const ADMIN_PANEL_RELEASE_ = 'Orçamentos e contatos • 2026-12-03 • ADM 5';
+const ADMIN_PANEL_RELEASE_ = 'Gestão editorial • 2026-12-03 • ADM 6';
 
 function authorize_() {
   const active = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
@@ -722,4 +722,23 @@ function listQuoteContacts(){
   const s=quoteSheet_(false);
   if(!s||s.getLastRow()<2)return {rows:[],skipped:0};
   return quoteContactRows_(s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues());
+}
+
+
+function adminOverview(){
+  authorize_();
+  const result={issued:null,review:null,contacts:null,bookCount:null,submissions:null,accepted:null,eligible:null,unconfirmedEmail:null,noticeRows:[],errors:[]};
+  try{
+    const rows=listQuotes(),today=quoteDay_(new Date());
+    result.issued=rows.filter(r=>r.status==='Emitido').length;result.review=rows.filter(r=>r.status==='Em análise').length;
+    const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+    const keys=new Set(rows.filter(r=>r.requester||r.email||r.whatsapp).map(r=>{const n=norm(r.requester),m=norm(r.email),p=String(r.whatsapp||'').replace(/\D/g,'');return n&&m&&p?JSON.stringify([n,m,p]):r.protocol;}));result.contacts=keys.size;
+    result.accepted=rows.filter(r=>r.waState==='ACCEPTED'||r.downloadNoticeState==='ACCEPTED').length;
+    result.eligible=rows.filter(r=>r.status==='Emitido'&&r.expiry>=today&&r.optIn&&r.weeklyOptIn&&!r.remindersStopped&&r.reminderCompatible).length;
+    result.unconfirmedEmail=rows.filter(r=>r.status==='Emitido'&&r.email&&r.emailState!=='E-mail enviado').length;
+    result.noticeRows=rows.slice(0,100).map(r=>({protocol:r.protocol,email:r.emailState,whatsapp:r.waState,downloadNotice:r.downloadNoticeState,last:r.lastReminderDay,reminder:r.remindersStopped?'Encerrados':!r.optIn||!r.weeklyOptIn?'Sem autorização':!r.reminderCompatible?'Modelo incompatível':r.status!=='Emitido'||r.expiry<today?'Inativos':'Elegíveis'}));
+  }catch(e){result.errors.push('Orçamentos indisponíveis');}
+  try{result.bookCount=catalog_().books.length;}catch(e){result.errors.push('Catálogo indisponível');}
+  try{const s=listBookProposals();if(s.configured)result.submissions=s.items.length;else result.errors.push('Submissões não configuradas');}catch(e){result.errors.push('Submissões indisponíveis');}
+  return result;
 }
