@@ -457,16 +457,17 @@ function issueQuote(form){
     const blob=DriveApp.getFileById(docId).getAs(MimeType.PDF).setName(protocol+'.pdf');
     pdf=folder.createFile(blob);const hash=quoteHash_(pdf.getBlob().getBytes());
     for(let i=0;i<files.length;i++)stored.push(folder.createFile(files[i].setName(protocol+'-fonte-'+(i+1)+'-'+files[i].getName())));
-    const record={requester,email,whatsapp,whatsappOptIn,weeklyReminderOptIn:whatsappOptIn&&form.weeklyReminderConsent==='yes',protocol,subject,conditions,request,items,total,sourceIds:stored.map(f=>f.getId()),signer:QUOTE_SIGNER,issuer:Session.getActiveUser().getEmail(),timestamp:now.toISOString()};
+    const record={downloadCode:newQuoteDownloadCode_(),requester,email,whatsapp,whatsappOptIn,weeklyReminderOptIn:whatsappOptIn&&form.weeklyReminderConsent==='yes',protocol,subject,conditions,request,items,total,sourceIds:stored.map(f=>f.getId()),signer:QUOTE_SIGNER,issuer:Session.getActiveUser().getEmail(),timestamp:now.toISOString()};
     const data=JSON.stringify(record);
     if(data.length>49000)throw new Error('Dados muito extensos. Reduza a descrição.');
     writeStarted=true;
     Sheets.Spreadsheets.Values.append({values:[[code,protocol,date,expiry,'Emitido',hash,pdf.getId(),data]]},sheet.getParent().getId(),"'"+QUOTE_TAB+"'!A:H",{valueInputOption:'RAW',insertDataOption:'INSERT_ROWS'});
     const emailState=sendQuotePdfEmail_(record,blob,url,expiry);record.emailState=emailState;
+    try{saveQuoteNoticeState_(sheet,code,record);}catch(e){console.warn('Estado e-mail não gravado.');}
     const waState=email&&whatsapp?quoteNotice_(code,record,'ISSUED'):'Sem contato completo';
     record.whatsappState=waState;
     try{saveQuoteNoticeState_(sheet,code,record);}catch(e){console.warn('Estado WhatsApp não gravado.');}
-    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,emailState,waState};
+    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,emailState,waState,downloadCode:quoteDownloadCodeText_(record.downloadCode)};
   }catch(e){
     if(!writeStarted){if(pdf)cleanup_(()=>pdf.setTrashed(true));stored.forEach(f=>cleanup_(()=>f.setTrashed(true)));}
     throw e;
@@ -476,7 +477,7 @@ function listQuotes(){
   authorize_();
   const s=quoteSheet_(false);if(!s||s.getLastRow()<2)return [];
   return s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues().reverse().filter(v=>v[0]).map(v=>{
-    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,weeklyOptIn:d.weeklyReminderOptIn===true,remindersStopped:d.remindersStopped===true,reminderCompatible:quoteBookScope_(d.items||[]),lastReminderDay:d.lastReminderDay||'',lastReminderState:d.lastReminderState||'',reminderHistory:d.reminderHistory||[],waState:d.whatsappState||'Não conferido',emailState:d.emailState||'Não conferido',origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:v[6]?'https://drive.google.com/file/d/'+v[6]+'/view':'',url:v[5]?'https://publisherujn.com/editora/validar/?c='+v[0]:'',attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
+    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,weeklyOptIn:d.weeklyReminderOptIn===true,remindersStopped:d.remindersStopped===true,reminderCompatible:quoteBookScope_(d.items||[]),lastReminderDay:d.lastReminderDay||'',lastReminderState:d.lastReminderState||'',reminderHistory:d.reminderHistory||[],waState:d.whatsappState||'Não conferido',emailState:d.emailState||'Não conferido',downloadNoticeState:d.downloadNoticeState||'',hasDownloadCode:validQuoteDownloadCode_(d.downloadCode),origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:v[6]?'https://drive.google.com/file/d/'+v[6]+'/view':'',url:v[5]?'https://publisherujn.com/editora/validar/?c='+v[0]:'',attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
   });
 }
 function retryQuoteNotice(code){
@@ -554,10 +555,10 @@ function quoteNotice_(code,data,event){
   try{
     const r=UrlFetchApp.fetch('https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-quote-contact-notice',{
       method:'post',contentType:'application/json',headers:{'x-ujn-book-token':token},followRedirects:false,muteHttpExceptions:true,
-      payload:JSON.stringify({code,protocol:data.protocol,received_at:data.timestamp,name:data.requester,email:data.email,whatsapp:data.whatsapp,opt_in:data.whatsappOptIn===true&&(!String(event).startsWith('REMINDER_')||(data.weeklyReminderOptIn===true&&data.remindersStopped!==true)),book_scope:quoteBookScope_(data.items||[])||(event==='RECEIVED'&&/\bpublicacao\s+(?:de|do|de um)\s+livro\b/.test(quoteNorm_(data.request))),event})
+      payload:JSON.stringify({code,protocol:data.protocol,received_at:data.timestamp,name:data.requester,email:data.email,whatsapp:data.whatsapp,download_code:(event==='ISSUED'||event==='DOWNLOAD_READY'||String(event).startsWith('REMINDER_'))&&validQuoteDownloadCode_(data.downloadCode)?data.downloadCode:undefined,opt_in:data.whatsappOptIn===true&&(!String(event).startsWith('REMINDER_')||(data.weeklyReminderOptIn===true&&data.remindersStopped!==true)),book_scope:quoteBookScope_(data.items||[])||(event==='RECEIVED'&&/\bpublicacao\s+(?:de|do|de um)\s+livro\b/.test(quoteNorm_(data.request))),event})
     });
     const body=JSON.parse(r.getContentText());
-    if(r.getResponseCode()!==200||!body.ok)return 'Pendente — falha de integração';
+    if(r.getResponseCode()!==200||!body.ok)return 'Pendente — integração HTTP '+r.getResponseCode();
     return String(body.state||'Registrado').slice(0,120);
   }catch(e){return 'Pendente — falha de integração';}
 }
@@ -596,6 +597,7 @@ function runQuoteReminders_(){
       if(d.lastReminderAttemptDay===today)continue;
       d.protocol=r.v[1];d.lastReminderAttemptDay=today;
       saveQuoteNoticeState_(r.sheet,v[0],d);attempts++;
+      if(!validQuoteDownloadCode_(d.downloadCode)){d.downloadCode=newQuoteDownloadCode_();saveQuoteNoticeState_(r.sheet,v[0],d);}
       const state=quoteNotice_(v[0],d,'REMINDER_'+slot);
       d.lastReminderState=state;
       // Falhas pré-envio podem ser retomadas no dia seguinte; resultado incerto não é reenviado.
@@ -641,8 +643,52 @@ function sendQuotePdfEmail_(record,blob,url,expiry){
   if(!quoteEmailAddress_(record.email))return 'E-mail inválido';
   try{
     if(MailApp.getRemainingDailyQuota()<1)return 'Pendente — limite de e-mail atingido';
-    const msg='Seu orçamento foi emitido pela Editora UJN.\n\nProtocolo: '+record.protocol+'\nValor: '+quoteMoney_(record.total)+'\nValidade: '+quoteDisplayDay_(expiry)+'\n\nO PDF original está em anexo. Verifique a autenticidade em '+url+'\n\nEm caso de dúvidas, entre em contato com contato@ujn.ojsbr.com.\n\nEditora UJN';
+    const access=validQuoteDownloadCode_(record.downloadCode)?'\n\nBaixe novamente em https://publisherujn.com/editora/orcamento/ usando o código privado '+quoteDownloadCodeText_(record.downloadCode)+'. Não compartilhe esse código.':'';
+    const msg='Seu orçamento foi emitido pela Editora UJN.\n\nProtocolo: '+record.protocol+'\nValor: '+quoteMoney_(record.total)+'\nValidade: '+quoteDisplayDay_(expiry)+'\n\nO PDF original está em anexo. Verifique a autenticidade em '+url+access+'\n\nEm caso de dúvidas, entre em contato com contato@ujn.ojsbr.com.\n\nEditora UJN';
     MailApp.sendEmail({to:record.email,subject:'Orçamento emitido | Editora UJN | '+record.protocol,body:msg,name:'Editora UJN',replyTo:'contato@ujn.ojsbr.com',attachments:[blob.setName(record.protocol+'.pdf')]});
     return 'E-mail enviado';
   }catch(e){console.warn('Falha de e-mail para '+record.protocol+': '+e.name);return 'E-mail pendente — envio não confirmado';}
+}
+
+
+// Código de acesso privado, independente do protocolo e do QR público.
+function newQuoteDownloadCode_(){return Utilities.getUuid().replace(/-/g,'').toUpperCase();}
+function validQuoteDownloadCode_(v){return typeof v==='string'&&/^[A-F0-9]{32}$/.test(v);}
+function quoteDownloadCodeText_(v){return validQuoteDownloadCode_(v)?v.match(/.{8}/g).join('-'):'';}
+function quoteOriginalBlob_(v){
+  if(v[4]!=='Emitido'||!/^[a-f0-9]{64}$/.test(v[5]||'')||!v[6])throw new Error('Documento indisponível.');
+  const file=DriveApp.getFileById(v[6]);if(file.isTrashed())throw new Error('Documento indisponível.');
+  const blob=file.getBlob();if(blob.getContentType()!=='application/pdf'||quoteHash_(blob.getBytes())!==v[5])throw new Error('Integridade do PDF não confirmada.');
+  return blob.setName(v[1]+'.pdf');
+}
+
+
+function prepareQuoteDownload(code){
+  authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{
+    const r=quoteRow_(String(code));if(!r||r.v[4]!=='Emitido')throw new Error('Orçamento emitido não localizado.');
+    const d=JSON.parse(r.v[7]);quoteOriginalBlob_(r.v);
+    if(!validQuoteDownloadCode_(d.downloadCode)){d.downloadCode=newQuoteDownloadCode_();saveQuoteNoticeState_(r.sheet,code,d);}
+    return quoteDownloadCodeText_(d.downloadCode);
+  }finally{lock.releaseLock();}
+}
+function resendQuoteDocument(input){
+  authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{
+    const code=String(input?.code||''),channel=String(input?.channel||''),r=quoteRow_(code);
+    if(!r||r.v[4]!=='Emitido'||input.confirm!==true||!['email','whatsapp'].includes(channel))throw new Error('Confira a solicitação de envio.');
+    const d=JSON.parse(r.v[7]),blob=quoteOriginalBlob_(r.v);
+    if(!validQuoteDownloadCode_(d.downloadCode)){d.downloadCode=newQuoteDownloadCode_();saveQuoteNoticeState_(r.sheet,code,d);}
+    d.protocol=r.v[1];
+    if(channel==='email'){
+      d.emailState=sendQuotePdfEmail_(d,blob,'https://publisherujn.com/editora/validar/?c='+code,r.v[3]);
+      d.emailRetriedAt=new Date().toISOString();
+    }else{
+      if(d.whatsappOptIn!==true)throw new Error('Cliente não autorizou avisos pelo WhatsApp.');
+      d.downloadNoticeState=quoteNotice_(code,d,'DOWNLOAD_READY');
+      d.downloadNoticeAt=new Date().toISOString();
+    }
+    saveQuoteNoticeState_(r.sheet,code,d);
+    return {code:quoteDownloadCodeText_(d.downloadCode),state:channel==='email'?d.emailState:d.downloadNoticeState};
+  }finally{lock.releaseLock();}
 }
