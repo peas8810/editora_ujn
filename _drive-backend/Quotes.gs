@@ -133,24 +133,24 @@ function issueQuote(form){
     const doc=DocumentApp.create(protocol);docId=doc.getId();
     const body=doc.getBody();body.setMarginTop(36).setMarginBottom(36).setMarginLeft(42).setMarginRight(42);
     try{const logo=UrlFetchApp.fetch('https://publisherujn.com/assets/ujn-logo.png').getBlob();const img=body.appendImage(logo);img.setWidth(54).setHeight(54);}catch(e){console.warn('Logo indisponível');}
-    body.appendParagraph('EDITORA UJN LTDA | UNIFIED JOURNALS NETWORK').setBold(true).setForegroundColor('#123a66');
+    body.appendParagraph('EDITORA UJN LTDA | UNIFIED JOURNALS NETWORK').editAsText().setBold(true).setForegroundColor('#123a66');
     body.appendParagraph('COTAÇÃO / PROPOSTA COMERCIAL').setHeading(DocumentApp.ParagraphHeading.TITLE);
     body.appendParagraph(protocol+'   |   Emissão: '+quoteDisplayDay_(date)+'   |   Validade: '+quoteDisplayDay_(expiry));
-    body.appendParagraph('Solicitante: '+requester).setBold(true);
+    body.appendParagraph('Solicitante: '+requester).editAsText().setBold(true);
     body.appendParagraph('Objeto: '+subject);
     const table=body.appendTable([['Serviço / descrição','Qtd.','Valor unitário','Subtotal'],...items.map(i=>[i.name,String(i.qty),quoteMoney_(i.cents),quoteMoney_(i.qty*i.cents)])]);
     for(let j=0;j<4;j++){table.getRow(0).getCell(j).setBackgroundColor('#123a66').editAsText().setForegroundColor('#ffffff').setBold(true);}
-    body.appendParagraph('VALOR TOTAL: '+quoteMoney_(total)).setHeading(DocumentApp.ParagraphHeading.HEADING2).setForegroundColor('#123a66');
+    body.appendParagraph('VALOR TOTAL: '+quoteMoney_(total)).setHeading(DocumentApp.ParagraphHeading.HEADING2).editAsText().setForegroundColor('#123a66');
     body.appendParagraph('Condições comerciais').setHeading(DocumentApp.ParagraphHeading.HEADING3);
     body.appendParagraph(conditions);
     body.appendParagraph('Assinatura eletrônica institucional').setHeading(DocumentApp.ParagraphHeading.HEADING3);
-    body.appendParagraph(QUOTE_SIGNER).setBold(true);
+    body.appendParagraph(QUOTE_SIGNER).editAsText().setBold(true);
     body.appendParagraph('Responsável institucional | Editora UJN LTDA');
     body.appendParagraph('Documento emitido mediante autorização no painel administrativo. Não constitui assinatura qualificada ICP-Brasil.');
     const qr=body.appendImage(quoteQrPng_(url));qr.setWidth(125).setHeight(125);
     body.appendParagraph('Autenticidade: escaneie o QR Code e compare o PDF original na página de validação.');
-    body.appendParagraph(url).setFontSize(8).setLinkUrl(url);
-    body.appendParagraph('Contato: contato@ujn.ojsbr.com | publisherujn.com/editora/').setFontSize(9);
+    body.appendParagraph(url).editAsText().setFontSize(8).setLinkUrl(url);
+    body.appendParagraph('Contato: contato@ujn.ojsbr.com | publisherujn.com/editora/').editAsText().setFontSize(9);
     doc.saveAndClose();
     const blob=DriveApp.getFileById(docId).getAs(MimeType.PDF).setName(protocol+'.pdf');
     pdf=folder.createFile(blob);const hash=quoteHash_(pdf.getBlob().getBytes());
