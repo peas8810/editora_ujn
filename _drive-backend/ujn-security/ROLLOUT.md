@@ -27,3 +27,6 @@ Baseline: backup/antes-ujn-security-20261203. Domínio GitHub Pages preservado. 
 9. Produção: homologar paridade de funções, reversão e monitoramento antes de retirar sistema antigo. Pendente.
 
 Sem contratação ou pagamentos. PDFs permanecem editáveis e privados. Não transferir hospedagem comercial para Hobby.
+
+## Teste real — 03/12/2026
+API ativa e credenciais Google reconhecidas (HTTP 200); verificação de registro emitido retornou 200 e SHA-256 válido; código inexistente retornou 404; origem não permitida retornou 403. Ativada chave separada nativeVerificationEnabled para a página de validação; nativeDocumentsEnabled permanece false para preservar o download anterior até teste real de PDF no navegador. Os scripts de emissão foram preparados para conceder leitor apenas no PDF criado à conta de serviço, sem conceder acesso aos anexos ou falhar a emissão; publicar nova versão dos projetos de emissão público e privado para efetivar. Sem alteração no manifesto. O compartilhamento de arquivos futuros ainda precisa ser homologado. Não desativar o fluxo legado até os testes.

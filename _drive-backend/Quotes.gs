@@ -157,9 +157,9 @@ function issueQuote(form){
     body.appendParagraph('Contato: contato@ujn.ojsbr.com | publisherujn.com/editora/').editAsText().setFontSize(9);
     doc.saveAndClose();
     const blob=DriveApp.getFileById(docId).getAs(MimeType.PDF).setName(protocol+'.pdf');
-    pdf=folder.createFile(blob);const hash=quoteHash_(pdf.getBlob().getBytes());
+    pdf=folder.createFile(blob);const nativePdfAccess=grantNativeQuoteRead_(pdf);const hash=quoteHash_(pdf.getBlob().getBytes());
     for(let i=0;i<files.length;i++)stored.push(folder.createFile(files[i].setName(protocol+'-fonte-'+(i+1)+'-'+files[i].getName())));
-    const record={downloadCode:newQuoteDownloadCode_(),requester,email,whatsapp,whatsappOptIn,weeklyReminderOptIn:whatsappOptIn&&form.weeklyReminderConsent==='yes',protocol,subject,conditions,request,items,total,sourceIds:stored.map(f=>f.getId()),signer:QUOTE_SIGNER,issuer:Session.getActiveUser().getEmail(),timestamp:now.toISOString()};
+    const record={nativePdfAccess,downloadCode:newQuoteDownloadCode_(),requester,email,whatsapp,whatsappOptIn,weeklyReminderOptIn:whatsappOptIn&&form.weeklyReminderConsent==='yes',protocol,subject,conditions,request,items,total,sourceIds:stored.map(f=>f.getId()),signer:QUOTE_SIGNER,issuer:Session.getActiveUser().getEmail(),timestamp:now.toISOString()};
     const data=JSON.stringify(record);
     if(data.length>49000)throw new Error('Dados muito extensos. Reduza a descrição.');
     writeStarted=true;
@@ -369,4 +369,12 @@ function listQuoteContacts(){
   const s=quoteSheet_(false);
   if(!s||s.getLastRow()<2)return {rows:[],skipped:0};
   return quoteContactRows_(s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues());
+}
+
+
+function grantNativeQuoteRead_(pdf){
+  try{
+    Drive.Permissions.create({type:'user',role:'reader',emailAddress:'editora-ujn-documentos@editora-ujn.iam.gserviceaccount.com'},pdf.getId(),{sendNotificationEmail:false});
+    return true;
+  }catch(e){console.warn('Permissão de leitura do PDF para consulta nativa não concedida. Emissão preservada.');return false;}
 }
