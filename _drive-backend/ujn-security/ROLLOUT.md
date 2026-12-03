@@ -30,3 +30,6 @@ Sem contratação ou pagamentos. PDFs permanecem editáveis e privados. Não tra
 
 ## Teste real — 03/12/2026
 API ativa e credenciais Google reconhecidas (HTTP 200); verificação de registro emitido retornou 200 e SHA-256 válido; código inexistente retornou 404; origem não permitida retornou 403. Ativada chave separada nativeVerificationEnabled para a página de validação; nativeDocumentsEnabled permanece false para preservar o download anterior até teste real de PDF no navegador. Os scripts de emissão foram preparados para conceder leitor apenas no PDF criado à conta de serviço, sem conceder acesso aos anexos ou falhar a emissão; publicar nova versão dos projetos de emissão público e privado para efetivar. Sem alteração no manifesto. O compartilhamento de arquivos futuros ainda precisa ser homologado. Não desativar o fluxo legado até os testes.
+
+## Ativação da recuperação — 03/12/2026
+O responsável confirmou o teste do download no navegador. nativeDocumentsEnabled=true: consulta principal em domínio oficial. A recuperação anterior fica como contingência explícita em caso de erro, sem repassar o código. Os PDFs já existentes foram autorizados; os arquivos futuros dependem da publicação do código de concessão individual de leitura nos dois projetos de emissão. Não retirar a contingência até homologar nova emissão e recuperação.
