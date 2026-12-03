@@ -10,6 +10,7 @@ const MIB = 1024 * 1024;
 function doGet(event) {
   const requested = event?.parameter?.lang;
   const language = ['pt', 'en', 'es'].includes(requested) ? requested : '';
+  if (event?.parameter?.view === 'quote-verify') return quoteVerificationPage_(event.parameter.code);
   if (event?.parameter?.view === 'submit') return publicSubmissionPage_(language);
   authorize_();
   const page = HtmlService.createTemplateFromFile('Admin');

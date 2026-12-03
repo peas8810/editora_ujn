@@ -1,0 +1,90 @@
+<section class="panel" id="quotes-panel" aria-labelledby="quotes-heading">
+  <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
+  <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
+  <p id="quote-status" role="status" aria-live="polite"></p>
+  <div id="quote-list"></div>
+  <form id="quote-form" hidden>
+    <div class="grid">
+      <label>Solicitante / instituição<input name="requester" required maxlength="250"></label>
+      <label>Objeto da cotação<input name="subject" required maxlength="250"></label>
+      <label class="wide">Descreva a solicitação<textarea name="request" rows="5" maxlength="25000"></textarea></label>
+      <label>Documento 1 (até 8 MB)<input type="file" name="source1" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
+      <label>Documento 2 (até 8 MB)<input type="file" name="source2" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
+      <label>Documento 3 (até 8 MB)<input type="file" name="source3" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
+    </div>
+    <div class="actions"><button type="button" id="quote-analyze">Analisar e sugerir orçamento</button><button type="button" id="quote-prices">Carregar preços do site</button></div>
+    <details id="quote-extracted" hidden><summary>Texto extraído e observações — revise</summary><p id="quote-warnings" style="white-space:pre-wrap"></p><textarea id="quote-source" readonly rows="8"></textarea></details>
+    <h3>Itens e valores</h3>
+    <div class="actions"><select id="quote-catalog" aria-label="Selecionar serviço tarifado"><option value="">Carregue os preços do site</option></select><button type="button" id="quote-add-price">Adicionar serviço</button><button type="button" id="quote-add-manual">Adicionar item manual</button></div>
+    <div id="quote-items" class="records"></div><strong id="quote-total">Total: R$ 0,00</strong>
+    <div class="grid">
+      <label>Validade em dias<input name="validDays" type="number" min="1" max="365" value="30" required></label>
+      <label class="wide">Condições comerciais<textarea name="conditions" required maxlength="4000" rows="4">Pagamento por Pix, conforme negociação. Prazos e execução sujeitos à aprovação editorial, confirmação do pagamento e recebimento dos materiais necessários.</textarea></label>
+    </div>
+    <p>Signatário: Pedro Emílio Amador Salomão · Editora UJN LTDA. A assinatura institucional é verificável por QR Code, mas não é assinatura qualificada ICP-Brasil.</p>
+    <input name="quoteItems" type="hidden">
+    <label class="checkbox"><input name="confirmIssue" type="checkbox" value="yes" required> Revisei itens, quantidades, valores, solicitante e condições. Autorizo a emissão deste documento em meu nome.</label>
+    <div class="actions"><button class="primary" type="submit">Emitir PDF assinado e QR Code</button><button type="button" id="quote-cancel">Fechar</button></div>
+  </form>
+</section>
+<script>
+(()=>{
+const q=id=>document.getElementById(id),form=q('quote-form'),items=q('quote-items'),status=q('quote-status'),catalog=q('quote-catalog');
+let prices=[],working=false;
+const money=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(c/100);
+const announce=t=>{status.textContent=t;};
+function run(method,arg,done){
+  if(working)return;
+  working=true;q('quotes-panel').querySelectorAll('button').forEach(b=>b.disabled=true);
+  const finish=()=>{working=false;q('quotes-panel').querySelectorAll('button').forEach(b=>b.disabled=false);};
+  const rpc=google.script.run.withSuccessHandler(v=>{finish();try{done(v);}catch(e){announce(e.message);}}).withFailureHandler(e=>{finish();announce(e.message||'Não foi possível concluir.');});
+  if(arg===undefined)rpc[method]();else rpc[method](arg);
+}
+function field(label,type,value){
+  const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type=type;i.value=value;i.required=true;l.append(i);return [l,i];
+}
+function add(item={name:'',qty:1,cents:0}){
+  const row=document.createElement('div');row.className='grid';row.style.borderBottom='1px solid var(--line)';row.style.paddingBottom='10px';
+  const [ln,n]=field('Serviço','text',item.name),[lq,qty]=field('Quantidade','number',item.qty),[lp,price]=field('Valor unitário (R$)','number',(item.cents/100).toFixed(2));
+  n.maxLength=300;qty.min=1;qty.max=10000;qty.step=1;price.min=0;price.max=1000000;price.step=.01;
+  n.dataset.item='name';qty.dataset.item='qty';price.dataset.item='price';
+  const b=document.createElement('button');b.type='button';b.textContent='Remover';b.onclick=()=>{row.remove();total();};
+  row.append(ln,lq,lp,b);items.append(row);row.oninput=()=>{form.elements.confirmIssue.checked=false;total();};total();
+}
+function getItems(){return [...items.children].map(r=>({name:r.querySelector('[data-item=name]').value.trim(),qty:Number(r.querySelector('[data-item=qty]').value),cents:Math.round(Number(r.querySelector('[data-item=price]').value)*100)}));}
+function total(){q('quote-total').textContent='Total: '+money(getItems().reduce((a,i)=>a+i.qty*i.cents,0));}
+function link(url,label){const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function history(rows){
+  const target=q('quote-list');target.replaceChildren();
+  if(!rows.length){announce('Nenhuma cotação emitida.');return;}
+  announce('Últimos '+rows.length+' orçamentos.');
+  for(const r of rows){
+    const d=document.createElement('div');d.className='proposal';
+    const h=document.createElement('h3');h.textContent=r.protocol+' — '+r.status;
+    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry;
+    const a=document.createElement('div');a.className='actions';a.append(link(r.pdfUrl,'Abrir PDF privado'),link(r.url,'Verificar QR Code'));
+    if(r.status!=='Revogado'){const b=document.createElement('button');b.type='button';b.textContent='Revogar';b.onclick=()=>{if(confirm('Revogar '+r.protocol+'? A verificação pública indicará revogação.'))run('revokeQuote',r.code,history);};a.append(b);}
+    d.append(h,p,a);target.append(d);
+  }
+}
+q('quote-new').onclick=()=>{form.hidden=false;form.scrollIntoView({behavior:'smooth'});};
+q('quote-cancel').onclick=()=>{form.hidden=true;};
+q('quote-history').onclick=()=>run('listQuotes',undefined,history);
+q('quote-prices').onclick=()=>run('quotePrices',undefined,v=>{prices=v;catalog.replaceChildren(new Option('Selecione um serviço',''));v.forEach((i,index)=>catalog.add(new Option(i.name+' — '+money(i.cents),String(index))));announce('Preços atuais carregados do site.');});
+q('quote-add-price').onclick=()=>{if(catalog.value==='')return;const p=prices[Number(catalog.value)];add({name:p.name,qty:1,cents:p.cents});};
+q('quote-add-manual').onclick=()=>add();
+q('quote-analyze').onclick=()=>{
+  if(items.children.length&&!confirm('Substituir os itens atuais pelas novas sugestões?'))return;
+  announce('Lendo os documentos e consultando a tabela pública…');
+  run('analyzeQuote',form,v=>{items.replaceChildren();v.items.forEach(add);total();q('quote-extracted').hidden=false;q('quote-source').value=v.source;q('quote-warnings').textContent=v.warnings.join('\n');form.elements.confirmIssue.checked=false;announce('Sugestão preparada. Confira o texto e os itens antes de emitir.');});
+};
+form.addEventListener('input',e=>{if(e.target.name!=='confirmIssue')form.elements.confirmIssue.checked=false;});
+form.onsubmit=e=>{
+  e.preventDefault();if(!form.reportValidity()||!getItems().length){announce('Preencha todos os campos e ao menos um item.');return;}
+  if(!confirm('Emitir a versão definitiva com assinatura institucional e QR de autenticação?'))return;
+  form.elements.quoteItems.value=JSON.stringify(getItems());
+  announce('Emitindo orçamento…');
+  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));q('quote-list').replaceChildren(d);});
+};
+})();
+</script>
