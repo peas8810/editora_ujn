@@ -29,7 +29,7 @@
     #proposal-form{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
     #entries{margin-top:13px}.checkbox{display:flex;align-items:flex-start;gap:8px}.checkbox input{width:auto;margin-top:5px}
     @media(max-width:660px){.grid,.record{grid-template-columns:1fr}.entry{flex-direction:column;align-items:flex-start}}
-    header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    .admin-nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.admin-nav a{display:inline-flex;align-items:center;padding:10px 14px;background:white;border:1px solid var(--line);border-radius:5px;text-decoration:none;font-weight:650}.admin-nav a.primary{background:var(--navy);color:white}.admin-identity{font-size:.9rem;overflow-wrap:anywhere;margin-top:8px}#quotes-panel{scroll-margin-top:16px}header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
     [data-language-switch]{font:inherit;min-height:44px;margin-inline-start:auto;padding:6px 10px;border:1px solid #a5acb2;border-radius:6px;background:white;color:#123a66}
     [data-language-switch]:focus-visible{outline:2px solid #123a66;outline-offset:3px}
   </style>
@@ -43,54 +43,7 @@
     </select>
   </header>
   <main>
-    <p id="status" role="status" aria-live="polite"></p>
-    <section class="panel" aria-labelledby="proposal-title">
-      <div class="bar"><h2 id="proposal-title">Submissões de livros</h2><button id="reload-proposals" type="button">Consultar submissões</button></div>
-      <p class="subtitle" id="proposal-status" role="status">Consulte os manuscritos para avaliar novas propostas.</p>
-      <button id="setup-proposals" type="button" hidden>Preparar submissões</button>
-      <div id="proposals"></div>
-      <form id="proposal-form" hidden>
-        <h3 id="accept-title">Aceitar livro</h3>
-        <input name="proposalId" type="hidden">
-        <div class="grid">
-          <label>Valor do custeio em reais<input name="amount" inputmode="decimal" maxlength="18" placeholder="1300,00" required></label>
-          <label>QR Code Pix do banco (PNG ou JPG, até 2 MB)<input name="qrFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" required></label>
-        </div>
-        <label class="checkbox"><input name="confirmPix" type="checkbox" value="yes" required> Conferi o recebedor e o valor da cobrança no meu banco.</label>
-        <div class="actions"><button class="primary" type="submit">Aceitar e enviar e-mail com Pix</button><button id="cancel-proposal" type="button">Cancelar</button></div>
-      </form>
-    </section>
-    <section class="panel">
-      <div class="bar"><h1>Painel editorial</h1><div class="actions"><button id="reload" type="button">Atualizar</button><button class="primary" id="new-book" type="button" disabled>Nova obra</button></div></div>
-      <div id="entries"></div>
-    </section>
-    <section class="panel" id="editor" hidden>
-      <h2 id="editor-title">Nova obra</h2>
-      <p class="subtitle">Preencha a ficha e anexe o PDF. O painel gera o link da página a partir do ISBN.</p>
-      <form id="book-form">
-        <input name="revision" type="hidden"><input name="records" type="hidden">
-        <div class="grid">
-          <label>ISBN<input name="isbn" maxlength="32" required></label>
-          <label>Título<input name="title" maxlength="250" required></label>
-          <label>Autoria ou organização<input name="authors" maxlength="1000"></label>
-          <label>Edição<input name="edition" maxlength="80"></label>
-          <label>Formato<input name="format" maxlength="80" list="formats"></label>
-          <datalist id="formats"><option>PDF</option><option>E-book</option><option value="Impresso">Impresso</option></datalist>
-          <label>Categoria<input name="category" maxlength="120"></label>
-          <label>Ano<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
-          <label>Páginas<input name="pages" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5"></label>
-          <label class="wide">Sinopse<textarea name="description" maxlength="10000" rows="4"></textarea></label>
-          <label>Livro em PDF (até 20 MB)<input name="documentFile" type="file" accept="application/pdf,.pdf"></label>
-          <label>Capa em JPG, PNG ou WebP (até 4 MB)<input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
-          <div class="wide actions" id="current-links"></div>
-          <label>Link oficial do ISBN<input name="isbnUrl" type="url" maxlength="2048"></label>
-          <label>Situação editorial<select name="status"><option value="Rascunho">Rascunho</option><option value="Publicado">Publicado</option></select></label>
-        </div>
-        <div class="records"><h3>Registros complementares</h3><div class="records" id="records"></div><div><button id="add-record" type="button">Adicionar registro</button></div></div>
-        <label id="consent" class="checkbox" hidden><input name="publicationConsent" type="checkbox" value="yes"> Autorizo a divulgação da ficha e dos arquivos desta obra.</label>
-        <div class="actions"><button class="primary" id="save" type="submit">Salvar rascunho</button><button id="cancel" type="button">Cancelar</button></div>
-      </form>
-    </section>
+    <section class="panel" aria-labelledby="admin-title"><h1 id="admin-title">Administração da Editora UJN</h1><p id="admin-identity" class="admin-identity" role="status">Validando acesso administrativo…</p><nav class="admin-nav" aria-label="Áreas administrativas"><a class="primary" href="#quotes-panel" target="_self">Cotações e orçamentos</a><a href="#book-submissions" target="_self">Submissões de livros</a><a href="#book-catalog" target="_self">Catálogo de obras</a></nav><small>Versão ADM 4 · 03/12/2026</small></section><p id="status" role="status" aria-live="polite"></p>
     <section class="panel" id="quotes-panel" aria-labelledby="quotes-heading">
   <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
   <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
@@ -183,6 +136,7 @@ function renderHistory(){
 q('quote-new').onclick=()=>{form.hidden=false;form.scrollIntoView({behavior:'smooth'});};
 q('quote-cancel').onclick=()=>{form.hidden=true;};
 q('quote-history').onclick=()=>run('listQuotes',undefined,history);
+announce('Carregando orçamentos registrados…');run('listQuotes',undefined,history);
 q('quote-prices').onclick=()=>run('quotePrices',undefined,v=>{prices=v;catalog.replaceChildren(new Option('Selecione um serviço',''));v.forEach((i,index)=>catalog.add(new Option(i.name+' — '+money(i.cents),String(index))));announce('Preços atuais carregados do site.');});
 q('quote-add-price').onclick=()=>{if(catalog.value==='')return;const p=prices[Number(catalog.value)];add({name:p.name,qty:1,cents:p.cents});};
 q('quote-add-manual').onclick=()=>add();
@@ -201,7 +155,56 @@ form.onsubmit=e=>{
 };
 })();
 </script>
+    <section class="panel" id="book-submissions" aria-labelledby="proposal-title">
+      <div class="bar"><h2 id="proposal-title">Submissões de livros</h2><button id="reload-proposals" type="button">Consultar submissões</button></div>
+      <p class="subtitle" id="proposal-status" role="status">Consulte os manuscritos para avaliar novas propostas.</p>
+      <button id="setup-proposals" type="button" hidden>Preparar submissões</button>
+      <div id="proposals"></div>
+      <form id="proposal-form" hidden>
+        <h3 id="accept-title">Aceitar livro</h3>
+        <input name="proposalId" type="hidden">
+        <div class="grid">
+          <label>Valor do custeio em reais<input name="amount" inputmode="decimal" maxlength="18" placeholder="1300,00" required></label>
+          <label>QR Code Pix do banco (PNG ou JPG, até 2 MB)<input name="qrFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" required></label>
+        </div>
+        <label class="checkbox"><input name="confirmPix" type="checkbox" value="yes" required> Conferi o recebedor e o valor da cobrança no meu banco.</label>
+        <div class="actions"><button class="primary" type="submit">Aceitar e enviar e-mail com Pix</button><button id="cancel-proposal" type="button">Cancelar</button></div>
+      </form>
+    </section>
+    <section class="panel" id="book-catalog">
+      <div class="bar"><h2>Catálogo de obras</h2><div class="actions"><button id="reload" type="button">Atualizar</button><button class="primary" id="new-book" type="button" disabled>Nova obra</button></div></div>
+      <div id="entries"></div>
+    </section>
+    <section class="panel" id="editor" hidden>
+      <h2 id="editor-title">Nova obra</h2>
+      <p class="subtitle">Preencha a ficha e anexe o PDF. O painel gera o link da página a partir do ISBN.</p>
+      <form id="book-form">
+        <input name="revision" type="hidden"><input name="records" type="hidden">
+        <div class="grid">
+          <label>ISBN<input name="isbn" maxlength="32" required></label>
+          <label>Título<input name="title" maxlength="250" required></label>
+          <label>Autoria ou organização<input name="authors" maxlength="1000"></label>
+          <label>Edição<input name="edition" maxlength="80"></label>
+          <label>Formato<input name="format" maxlength="80" list="formats"></label>
+          <datalist id="formats"><option>PDF</option><option>E-book</option><option value="Impresso">Impresso</option></datalist>
+          <label>Categoria<input name="category" maxlength="120"></label>
+          <label>Ano<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
+          <label>Páginas<input name="pages" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5"></label>
+          <label class="wide">Sinopse<textarea name="description" maxlength="10000" rows="4"></textarea></label>
+          <label>Livro em PDF (até 20 MB)<input name="documentFile" type="file" accept="application/pdf,.pdf"></label>
+          <label>Capa em JPG, PNG ou WebP (até 4 MB)<input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
+          <div class="wide actions" id="current-links"></div>
+          <label>Link oficial do ISBN<input name="isbnUrl" type="url" maxlength="2048"></label>
+          <label>Situação editorial<select name="status"><option value="Rascunho">Rascunho</option><option value="Publicado">Publicado</option></select></label>
+        </div>
+        <div class="records"><h3>Registros complementares</h3><div class="records" id="records"></div><div><button id="add-record" type="button">Adicionar registro</button></div></div>
+        <label id="consent" class="checkbox" hidden><input name="publicationConsent" type="checkbox" value="yes"> Autorizo a divulgação da ficha e dos arquivos desta obra.</label>
+        <div class="actions"><button class="primary" id="save" type="submit">Salvar rascunho</button><button id="cancel" type="button">Cancelar</button></div>
+      </form>
+    </section>
+
   </main>
+  <script>google.script.run.withSuccessHandler(v=>{document.getElementById('admin-identity').textContent=v.role+' · '+v.email+' · '+v.release;}).withFailureHandler(()=>{document.getElementById('admin-identity').textContent='Não foi possível confirmar a sessão administrativa. Confira a conta Google e a versão da implantação.';}).adminPanelStatus();</script>
   <script src="https://publisherujn.com/editora/idiomas.js?v=book-notices"></script>
   <script>
     const languageUi = window.editorialLanguage;

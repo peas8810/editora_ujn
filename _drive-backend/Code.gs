@@ -105,10 +105,19 @@ function saveBook(form) {
   }
 }
 
+const ADMIN_MASTER_EMAIL_ = 'peas8810@gmail.com';
+const ADMIN_PANEL_RELEASE_ = 'Orçamentos • 2026-12-03 • ADM 4';
+
 function authorize_() {
-  const active = Session.getActiveUser().getEmail().toLowerCase();
-  const owner = Session.getEffectiveUser().getEmail().toLowerCase();
-  if (!active || active !== owner) throw new Error('Use a conta Google responsável pelo painel editorial.');
+  const active = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
+  const owner = String(Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
+  if (active !== ADMIN_MASTER_EMAIL_ || owner !== ADMIN_MASTER_EMAIL_) {
+    throw new Error('Acesso restrito ao administrador máster. Entre com a conta Google autorizada e confira a conta proprietária da implantação.');
+  }
+}
+function adminPanelStatus(){
+  authorize_();
+  return {email:ADMIN_MASTER_EMAIL_,role:'Administrador máster',release:ADMIN_PANEL_RELEASE_};
 }
 
 function catalog_() {
