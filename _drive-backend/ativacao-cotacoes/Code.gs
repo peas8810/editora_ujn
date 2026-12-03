@@ -463,6 +463,8 @@ function issueQuote(form){
     writeStarted=true;
     Sheets.Spreadsheets.Values.append({values:[[code,protocol,date,expiry,'Emitido',hash,pdf.getId(),data]]},sheet.getParent().getId(),"'"+QUOTE_TAB+"'!A:H",{valueInputOption:'RAW',insertDataOption:'INSERT_ROWS'});
     const waState=email&&whatsapp?quoteNotice_(code,record,'ISSUED'):'Sem contato completo';
+    record.whatsappState=waState;
+    try{saveQuoteNoticeState_(sheet,code,record);}catch(e){console.warn('Estado WhatsApp não gravado.');}
     return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,waState};
   }catch(e){
     if(!writeStarted){if(pdf)cleanup_(()=>pdf.setTrashed(true));stored.forEach(f=>cleanup_(()=>f.setTrashed(true)));}
@@ -473,16 +475,16 @@ function listQuotes(){
   authorize_();
   const s=quoteSheet_(false);if(!s||s.getLastRow()<2)return [];
   return s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues().reverse().filter(v=>v[0]).map(v=>{
-    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:'https://drive.google.com/file/d/'+v[6]+'/view',url:'https://publisherujn.com/editora/validar/?c='+v[0],attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
+    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,waState:d.whatsappState||'Não conferido',origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:v[6]?'https://drive.google.com/file/d/'+v[6]+'/view':'',url:v[5]?'https://publisherujn.com/editora/validar/?c='+v[0]:'',attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
   });
 }
 function retryQuoteNotice(code){
   authorize_();const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');
-  const d=JSON.parse(r.v[7]);d.protocol=r.v[1];return quoteNotice_(code,d,r.v[4]==='Revogado'?'REVOKED':'ISSUED');
+  const d=JSON.parse(r.v[7]);d.protocol=r.v[1];d.whatsappState=quoteNotice_(code,d,r.v[4]==='Revogado'?'REVOKED':r.v[4]==='Em análise'?'RECEIVED':'ISSUED');saveQuoteNoticeState_(r.sheet,code,d);return d.whatsappState;
 }
 function revokeQuote(code){
   authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);
-  try{const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');r.sheet.getRange(r.row,5).setValue('Revogado');const d=JSON.parse(r.v[7]);d.protocol=r.v[1];quoteNotice_(code,d,'REVOKED');return listQuotes();}finally{lock.releaseLock();}
+  try{const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');r.sheet.getRange(r.row,5).setValue('Revogado');const d=JSON.parse(r.v[7]);d.protocol=r.v[1];d.whatsappState=quoteNotice_(code,d,'REVOKED');saveQuoteNoticeState_(r.sheet,code,d);return listQuotes();}finally{lock.releaseLock();}
 }
 
 // QR Code Model 2, versão 5-L, byte mode, máscara 0, PNG local sem serviço externo.
@@ -551,10 +553,15 @@ function quoteNotice_(code,data,event){
   try{
     const r=UrlFetchApp.fetch('https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-quote-contact-notice',{
       method:'post',contentType:'application/json',headers:{'x-ujn-book-token':token},followRedirects:false,muteHttpExceptions:true,
-      payload:JSON.stringify({code,protocol:data.protocol,received_at:data.timestamp,name:data.requester,email:data.email,whatsapp:data.whatsapp,opt_in:data.whatsappOptIn===true,book_scope:quoteBookScope_(data.items||[]),event})
+      payload:JSON.stringify({code,protocol:data.protocol,received_at:data.timestamp,name:data.requester,email:data.email,whatsapp:data.whatsapp,opt_in:data.whatsappOptIn===true,book_scope:quoteBookScope_(data.items||[])||(event==='RECEIVED'&&/\bpublicacao\s+(?:de|do|de um)\s+livro\b/.test(quoteNorm_(data.request))),event})
     });
     const body=JSON.parse(r.getContentText());
     if(r.getResponseCode()!==200||!body.ok)return 'Pendente — falha de integração';
     return String(body.state||'Registrado').slice(0,120);
   }catch(e){return 'Pendente — falha de integração';}
+}
+
+function saveQuoteNoticeState_(sheet,code,record){
+  const found=sheet.getRange(2,1,sheet.getLastRow()-1,1).createTextFinder(code).matchEntireCell(true).matchCase(true).findNext();
+  if(found)sheet.getRange(found.getRow(),8).setValue(JSON.stringify(record));
 }

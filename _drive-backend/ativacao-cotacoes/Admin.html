@@ -95,7 +95,7 @@
   <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
   <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
   <p id="quote-status" role="status" aria-live="polite"></p>
-  <div class="grid" id="quote-filters" hidden><label>Buscar protocolo, cliente, e-mail ou WhatsApp<input id="quote-search" type="search"></label><label>Situação / origem<select id="quote-filter"><option value="">Todos</option><option>Emitido</option><option>Revogado</option><option>Portal público</option><option>Administrativo</option></select></label><p id="quote-summary"></p></div><div id="quote-list"></div>
+  <div class="grid" id="quote-filters" hidden><label>Buscar protocolo, cliente, e-mail ou WhatsApp<input id="quote-search" type="search"></label><label>Situação / origem<select id="quote-filter"><option value="">Todos</option><option>Emitido</option><option>Em análise</option><option>Revogado</option><option>Portal público</option><option>Administrativo</option></select></label><p id="quote-summary"></p></div><div id="quote-list"></div>
   <form id="quote-form" hidden>
     <div class="grid">
       <label>Solicitante / instituição<input name="requester" required maxlength="250"></label>
@@ -160,11 +160,12 @@ function renderHistory(){
   for(const r of rows){
     const d=document.createElement('div');d.className='proposal';
     const h=document.createElement('h3');h.textContent=r.protocol+' — '+r.status;
-    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry+' · '+r.origin+' · '+(r.email||'Sem e-mail')+' · '+(r.whatsapp||'Sem WhatsApp')+' · '+(r.optIn?'Avisos autorizados':'Sem autorização de avisos');
-    const a=document.createElement('div');a.className='actions';a.append(link(r.pdfUrl,'Abrir PDF privado'),link(r.url,'Verificar QR Code'));
+    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry+' · '+r.origin+' · '+(r.email||'Sem e-mail')+' · '+(r.whatsapp||'Sem WhatsApp')+' · '+(r.optIn?'Avisos autorizados':'Sem autorização de avisos')+' · '+(r.waState||'Não conferido');
+    const a=document.createElement('div');a.className='actions';if(r.pdfUrl)a.append(link(r.pdfUrl,'Abrir PDF privado'));if(r.url)a.append(link(r.url,'Verificar QR Code'));
     (r.attachments||[]).forEach((url,i)=>a.append(link(url,'Anexo '+(i+1))));
+    if(r.status==='Em análise'){const b=document.createElement('button');b.type='button';b.textContent='Preparar cotação manual';b.onclick=()=>{form.hidden=false;form.elements.requester.value=r.requester;form.elements.email.value=r.email;form.elements.whatsapp.value=r.whatsapp;form.elements.whatsappNoticeConsent.checked=r.optIn;form.elements.subject.value=r.subject;form.scrollIntoView({behavior:'smooth'});};a.append(b);}
     if(r.whatsapp&&r.email){const w=document.createElement('button');w.type='button';w.textContent='Sincronizar contato / aviso';w.onclick=()=>run('retryQuoteNotice',r.code,v=>announce(r.protocol+' — '+v));a.append(w);}
-    if(r.status!=='Revogado'){const b=document.createElement('button');b.type='button';b.textContent='Revogar';b.onclick=()=>{if(confirm('Revogar '+r.protocol+'? A verificação pública indicará revogação.'))run('revokeQuote',r.code,history);};a.append(b);}
+    if(r.status==='Emitido'){const b=document.createElement('button');b.type='button';b.textContent='Revogar';b.onclick=()=>{if(confirm('Revogar '+r.protocol+'? A verificação pública indicará revogação.'))run('revokeQuote',r.code,history);};a.append(b);}
     d.append(h,p,a);target.append(d);
   }
 }
