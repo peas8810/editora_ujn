@@ -2,11 +2,11 @@
   <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
   <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
   <p id="quote-status" role="status" aria-live="polite"></p>
-  <div id="quote-list"></div>
+  <div class="grid" id="quote-filters" hidden><label>Buscar protocolo, cliente, e-mail ou WhatsApp<input id="quote-search" type="search"></label><label>Situação / origem<select id="quote-filter"><option value="">Todos</option><option>Emitido</option><option>Revogado</option><option>Portal público</option><option>Administrativo</option></select></label><p id="quote-summary"></p></div><div id="quote-list"></div>
   <form id="quote-form" hidden>
     <div class="grid">
       <label>Solicitante / instituição<input name="requester" required maxlength="250"></label>
-      <label>Objeto da cotação<input name="subject" required maxlength="250"></label>
+      <label>Objeto da cotação<input name="subject" required maxlength="250"></label><label>E-mail<input name="email" type="email" maxlength="200"></label><label>WhatsApp<input name="whatsapp" type="tel" maxlength="32"></label><label class="checkbox wide"><input type="checkbox" name="whatsappNoticeConsent" value="yes"> O cliente autorizou avisos transacionais de orçamento pelo WhatsApp.</label>
       <label class="wide">Descreva a solicitação<textarea name="request" rows="5" maxlength="25000"></textarea></label>
       <label>Documento 1 (até 8 MB)<input type="file" name="source1" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
       <label>Documento 2 (até 8 MB)<input type="file" name="source2" accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"></label>
@@ -54,15 +54,23 @@ function add(item={name:'',qty:1,cents:0}){
 function getItems(){return [...items.children].map(r=>({name:r.querySelector('[data-item=name]').value.trim(),qty:Number(r.querySelector('[data-item=qty]').value),cents:Math.round(Number(r.querySelector('[data-item=price]').value)*100)}));}
 function total(){q('quote-total').textContent='Total: '+money(getItems().reduce((a,i)=>a+i.qty*i.cents,0));}
 function link(url,label){const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a;}
-function history(rows){
+let quoteHistory=[];
+function history(rows){quoteHistory=rows;q('quote-filters').hidden=false;renderHistory();}
+q('quote-search').oninput=renderHistory;q('quote-filter').onchange=renderHistory;
+function renderHistory(){
+  const term=q('quote-search').value.toLowerCase().trim(),filter=q('quote-filter').value;
+  const rows=quoteHistory.filter(r=>(!filter||r.status===filter||r.origin===filter)&&(!term||[r.protocol,r.requester,r.subject,r.email,r.whatsapp].join(' ').toLowerCase().includes(term)));
+  q('quote-summary').textContent=rows.length+' de '+quoteHistory.length+' orçamentos · '+money(rows.filter(r=>r.status==='Emitido').reduce((a,r)=>a+r.total,0));
   const target=q('quote-list');target.replaceChildren();
   if(!rows.length){announce('Nenhuma cotação emitida.');return;}
-  announce('Últimos '+rows.length+' orçamentos.');
+  announce(rows.length+' orçamentos encontrados.');
   for(const r of rows){
     const d=document.createElement('div');d.className='proposal';
     const h=document.createElement('h3');h.textContent=r.protocol+' — '+r.status;
-    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry;
+    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry+' · '+r.origin+' · '+(r.email||'Sem e-mail')+' · '+(r.whatsapp||'Sem WhatsApp')+' · '+(r.optIn?'Avisos autorizados':'Sem autorização de avisos');
     const a=document.createElement('div');a.className='actions';a.append(link(r.pdfUrl,'Abrir PDF privado'),link(r.url,'Verificar QR Code'));
+    (r.attachments||[]).forEach((url,i)=>a.append(link(url,'Anexo '+(i+1))));
+    if(r.whatsapp&&r.email){const w=document.createElement('button');w.type='button';w.textContent='Sincronizar contato / aviso';w.onclick=()=>run('retryQuoteNotice',r.code,v=>announce(r.protocol+' — '+v));a.append(w);}
     if(r.status!=='Revogado'){const b=document.createElement('button');b.type='button';b.textContent='Revogar';b.onclick=()=>{if(confirm('Revogar '+r.protocol+'? A verificação pública indicará revogação.'))run('revokeQuote',r.code,history);};a.append(b);}
     d.append(h,p,a);target.append(d);
   }
@@ -84,7 +92,7 @@ form.onsubmit=e=>{
   if(!confirm('Emitir a versão definitiva com assinatura institucional e QR de autenticação?'))return;
   form.elements.quoteItems.value=JSON.stringify(getItems());
   announce('Emitindo orçamento…');
-  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));q('quote-list').replaceChildren(d);});
+  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total)+' · '+(v.waState||''));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));q('quote-list').replaceChildren(d);});
 };
 })();
 </script>

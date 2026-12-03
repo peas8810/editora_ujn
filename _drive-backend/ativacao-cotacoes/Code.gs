@@ -411,6 +411,10 @@ function issueQuote(form){
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cfg.quoteVerificationScriptUrl||''))throw new Error('Validação pública ainda não configurada. Nenhum orçamento foi emitido.');
   const requester=field_(form.requester,250,'o solicitante',true), subject=field_(form.subject,250,'o objeto',true);
   const conditions=field_(form.conditions,4000,'as condições',true), request=field_(form.request,25000,'a solicitação');
+  const email=field_(form.email,200,'o e-mail');
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('E-mail inválido.');
+  const whatsapp=form.whatsapp?normalizeQuoteWhatsApp_(form.whatsapp):'';
+  const whatsappOptIn=Boolean(whatsapp&&email&&form.whatsappNoticeConsent==='yes');
   const days=Number(form.validDays);if(!Number.isInteger(days)||days<1||days>365)throw new Error('Validade de 1 a 365 dias.');
   let items;try{items=JSON.parse(form.quoteItems);}catch(e){throw new Error('Itens inválidos.');}
   if(!Array.isArray(items)||!items.length||items.length>40)throw new Error('Informe de 1 a 40 itens.');
@@ -453,11 +457,13 @@ function issueQuote(form){
     const blob=DriveApp.getFileById(docId).getAs(MimeType.PDF).setName(protocol+'.pdf');
     pdf=folder.createFile(blob);const hash=quoteHash_(pdf.getBlob().getBytes());
     for(let i=0;i<files.length;i++)stored.push(folder.createFile(files[i].setName(protocol+'-fonte-'+(i+1)+'-'+files[i].getName())));
-    const data=JSON.stringify({requester,subject,conditions,request,items,total,sourceIds:stored.map(f=>f.getId()),signer:QUOTE_SIGNER,issuer:Session.getActiveUser().getEmail(),timestamp:now.toISOString()});
+    const record={requester,email,whatsapp,whatsappOptIn,protocol,subject,conditions,request,items,total,sourceIds:stored.map(f=>f.getId()),signer:QUOTE_SIGNER,issuer:Session.getActiveUser().getEmail(),timestamp:now.toISOString()};
+    const data=JSON.stringify(record);
     if(data.length>49000)throw new Error('Dados muito extensos. Reduza a descrição.');
     writeStarted=true;
     Sheets.Spreadsheets.Values.append({values:[[code,protocol,date,expiry,'Emitido',hash,pdf.getId(),data]]},sheet.getParent().getId(),"'"+QUOTE_TAB+"'!A:H",{valueInputOption:'RAW',insertDataOption:'INSERT_ROWS'});
-    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry};
+    const waState=email&&whatsapp?quoteNotice_(code,record,'ISSUED'):'Sem contato completo';
+    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,waState};
   }catch(e){
     if(!writeStarted){if(pdf)cleanup_(()=>pdf.setTrashed(true));stored.forEach(f=>cleanup_(()=>f.setTrashed(true)));}
     throw e;
@@ -466,14 +472,17 @@ function issueQuote(form){
 function listQuotes(){
   authorize_();
   const s=quoteSheet_(false);if(!s||s.getLastRow()<2)return [];
-  const start=Math.max(2,s.getLastRow()-199);
-  return s.getRange(start,1,s.getLastRow()-start+1,8).getDisplayValues().reverse().map(v=>{
-    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,pdfUrl:'https://drive.google.com/file/d/'+v[6]+'/view',url:'https://publisherujn.com/editora/validar/?c='+v[0]};
+  return s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues().reverse().filter(v=>v[0]).map(v=>{
+    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:'https://drive.google.com/file/d/'+v[6]+'/view',url:'https://publisherujn.com/editora/validar/?c='+v[0],attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
   });
+}
+function retryQuoteNotice(code){
+  authorize_();const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');
+  const d=JSON.parse(r.v[7]);d.protocol=r.v[1];return quoteNotice_(code,d,r.v[4]==='Revogado'?'REVOKED':'ISSUED');
 }
 function revokeQuote(code){
   authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);
-  try{const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');r.sheet.getRange(r.row,5).setValue('Revogado');return listQuotes();}finally{lock.releaseLock();}
+  try{const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');r.sheet.getRange(r.row,5).setValue('Revogado');const d=JSON.parse(r.v[7]);d.protocol=r.v[1];quoteNotice_(code,d,'REVOKED');return listQuotes();}finally{lock.releaseLock();}
 }
 
 // QR Code Model 2, versão 5-L, byte mode, máscara 0, PNG local sem serviço externo.
@@ -526,3 +535,26 @@ function quoteQrPng_(value){
 }
 
 function initializeQuoteRegistry(){authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);try{const s=quoteSheet_(true);quoteFolder_();return 'Registro de cotações pronto: '+s.getName();}finally{lock.releaseLock();}}
+
+
+function normalizeQuoteWhatsApp_(input){
+  const v=String(input||'').trim(),d=v.replace(/\D/g,'');
+  const n=v.startsWith('+')?d:'55'+d;
+  if(v.length>32||!/^\+?[0-9(). -]+$/.test(v)||(!v.startsWith('+')&&!/^[1-9]\d{9,10}$/.test(d))||!/^[1-9]\d{7,14}$/.test(n)||(n.startsWith('55')&&!/^55[1-9]\d{9,10}$/.test(n)))throw new Error('Informe WhatsApp com DDD ou código internacional.');
+  return '+'+n;
+}
+function quoteBookScope_(items){return items.some(i=>/^Publicação digital — |^Coleção — /.test(i.name));}
+function quoteNotice_(code,data,event){
+  if(!data.whatsapp)return 'Sem WhatsApp';
+  const token=PropertiesService.getScriptProperties().getProperty('BRAIN_BOOK_SUBMISSION_TOKEN');
+  if(!token)return 'Pendente — configurar integração';
+  try{
+    const r=UrlFetchApp.fetch('https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-quote-contact-notice',{
+      method:'post',contentType:'application/json',headers:{'x-ujn-book-token':token},followRedirects:false,muteHttpExceptions:true,
+      payload:JSON.stringify({code,protocol:data.protocol,received_at:data.timestamp,name:data.requester,email:data.email,whatsapp:data.whatsapp,opt_in:data.whatsappOptIn===true,book_scope:quoteBookScope_(data.items||[]),event})
+    });
+    const body=JSON.parse(r.getContentText());
+    if(r.getResponseCode()!==200||!body.ok)return 'Pendente — falha de integração';
+    return String(body.state||'Registrado').slice(0,120);
+  }catch(e){return 'Pendente — falha de integração';}
+}
