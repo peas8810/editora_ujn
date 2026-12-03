@@ -95,7 +95,7 @@
   <div class="bar"><h2 id="quotes-heading">Cotações e orçamentos</h2><div class="actions"><button type="button" id="quote-new">Novo orçamento</button><button type="button" id="quote-history">Consultar histórico</button></div></div>
   <p class="subtitle">Anexe uma solicitação ou descreva os serviços. Revise os valores antes de emitir o PDF com assinatura institucional e QR Code.</p>
   <p id="quote-status" role="status" aria-live="polite"></p>
-  <div class="grid" id="quote-filters" hidden><label>Buscar protocolo, cliente, e-mail ou WhatsApp<input id="quote-search" type="search"></label><label>Situação / origem<select id="quote-filter"><option value="">Todos</option><option>Emitido</option><option>Em análise</option><option>Revogado</option><option>Portal público</option><option>Administrativo</option></select></label><p id="quote-summary"></p></div><div id="quote-list"></div>
+  <div class="grid" id="quote-filters" hidden><label>Buscar protocolo, cliente, e-mail ou WhatsApp<input id="quote-search" type="search"></label><label>Situação / origem<select id="quote-filter"><option value="">Todos</option><option>Emitido</option><option>Em análise</option><option>Revogado</option><option>Portal público</option><option>Administrativo</option><option>Aguardando aceite</option><option>Aceito — escolher pagamento</option><option>Aguardando pagamento</option><option>Boleto solicitado</option><option>Boleto disponível</option><option>Comprovante em análise</option><option>Pago — conferido pela Editora</option><option>Vencido</option></select></label><p id="quote-summary"></p><p id="quote-commercial-metrics" class="wide"></p><button type="button" id="quote-export">Exportar CSV</button></div><div id="quote-list"></div>
   <form id="quote-form" hidden>
     <div class="grid">
       <label>Solicitante / instituição<input name="requester" required maxlength="250"></label>
@@ -152,20 +152,38 @@ function history(rows){quoteHistory=rows;q('quote-filters').hidden=false;renderH
 q('quote-search').oninput=renderHistory;q('quote-filter').onchange=renderHistory;
 function renderHistory(){
   const term=q('quote-search').value.toLowerCase().trim(),filter=q('quote-filter').value;
-  const rows=quoteHistory.filter(r=>(!filter||r.status===filter||r.origin===filter)&&(!term||[r.protocol,r.requester,r.subject,r.email,r.whatsapp].join(' ').toLowerCase().includes(term)));
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const today=['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');
+  const expired=r=>r.status==='Emitido'&&r.expiry&&r.expiry<today&&!r.acceptedAt;
+  const rows=quoteHistory.filter(r=>(!filter||r.status===filter||r.origin===filter||r.paymentState===filter||(filter==='Vencido'&&expired(r)))&&(!term||[r.protocol,r.requester,r.subject,r.email,r.whatsapp].join(' ').toLowerCase().includes(term)));
   q('quote-summary').textContent=rows.length+' de '+quoteHistory.length+' orçamentos · '+money(rows.filter(r=>r.status==='Emitido').reduce((a,r)=>a+r.total,0));
+  const issued=rows.filter(r=>r.pdfUrl&&r.status==='Emitido'),accepted=issued.filter(r=>r.acceptedAt),paid=issued.filter(r=>r.paymentState==='Pago — conferido pela Editora');const sum=a=>a.reduce((t,r)=>t+r.total,0);
+  q('quote-commercial-metrics').textContent='Emitidos: '+issued.length+' ('+money(sum(issued))+') · Aceitos: '+accepted.length+' ('+money(sum(accepted))+') · Pagos: '+paid.length+' ('+money(sum(paid))+') · Conversão em aceite: '+(issued.length?(100*accepted.length/issued.length).toFixed(1):'0')+'% · Vencidos: '+rows.filter(expired).length;
+  q('quote-export').onclick=()=>{const clean=x=>{let v=String(x??'');if(/^[\s]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};const data=[['Protocolo','Cliente','E-mail','WhatsApp','Origem','Situação','Valor BRL','Validade','Aceite','Forma','Pagamento','Confirmação'],...rows.map(r=>[r.protocol,r.requester,r.email,r.whatsapp,r.origin,r.status,(r.total/100).toFixed(2).replace('.',','),r.expiry,r.acceptedAt,r.method,r.paymentState,r.paidAt])].map(r=>r.map(clean).join(';')).join('\r\n');const u=URL.createObjectURL(new Blob(['\ufeff',data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='cotacoes-ujn.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
   const target=q('quote-list');target.replaceChildren();
   if(!rows.length){announce('Nenhuma cotação emitida.');return;}
   announce(rows.length+' orçamentos encontrados.');
   for(const r of rows){
     const d=document.createElement('div');d.className='proposal';
     const h=document.createElement('h3');h.textContent=r.protocol+' — '+r.status;
-    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry+' · '+r.origin+' · '+(r.email||'Sem e-mail')+' · '+(r.whatsapp||'Sem WhatsApp')+' · '+(r.optIn?'Avisos autorizados':'Sem autorização de avisos')+' · '+(r.waState||'Não conferido');
+    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry+' · '+r.origin+' · '+(r.email||'Sem e-mail')+' · '+(r.whatsapp||'Sem WhatsApp')+' · '+(r.optIn?'Avisos autorizados':'Sem autorização de avisos')+' · '+(r.waState||'Não conferido')+' · Comercial: '+r.paymentState+(r.method?' · '+r.method:'')+(r.acceptedAt?' · Aceite: '+r.acceptedAt:'');
     const a=document.createElement('div');a.className='actions';if(r.pdfUrl)a.append(link(r.pdfUrl,'Abrir PDF privado'));if(r.url)a.append(link(r.url,'Verificar QR Code'));
     (r.attachments||[]).forEach((url,i)=>a.append(link(url,'Anexo '+(i+1))));
     if(r.status==='Em análise'){const b=document.createElement('button');b.type='button';b.textContent='Preparar cotação manual';b.onclick=()=>{form.hidden=false;form.elements.requester.value=r.requester;form.elements.email.value=r.email;form.elements.whatsapp.value=r.whatsapp;form.elements.whatsappNoticeConsent.checked=r.optIn;form.elements.subject.value=r.subject;form.scrollIntoView({behavior:'smooth'});};a.append(b);}
     if(r.whatsapp&&r.email){const w=document.createElement('button');w.type='button';w.textContent='Sincronizar contato / aviso';w.onclick=()=>run('retryQuoteNotice',r.code,v=>announce(r.protocol+' — '+v));a.append(w);}
-    if(r.status==='Emitido'){const b=document.createElement('button');b.type='button';b.textContent='Revogar';b.onclick=()=>{if(confirm('Revogar '+r.protocol+'? A verificação pública indicará revogação.'))run('revokeQuote',r.code,history);};a.append(b);}
+    if(r.receiptUrl)a.append(link(r.receiptUrl,'Conferir comprovante'));if(r.boletoUrl)a.append(link(r.boletoUrl,'Abrir boleto'));
+    if(r.status==='Emitido'){
+      const contract=document.createElement('button');contract.type='button';contract.textContent='Gerar novo link privado';contract.onclick=()=>{if(confirm('Gerar novo link? O link anterior deixará de funcionar.'))run('prepareQuoteContract',r.code,v=>{const l=link(v,'Abrir link de contratação');a.append(l);const copy=document.createElement('button');copy.type='button';copy.textContent='Copiar link';copy.onclick=()=>navigator.clipboard.writeText(v).catch(()=>{const t=document.createElement('textarea');t.readOnly=true;t.value=v;a.append(t);t.select();});a.append(copy);});};a.append(contract);
+    }
+    if(r.paymentState==='Boleto solicitado'){
+      const upload=document.createElement('form');const code=document.createElement('input');code.type='hidden';code.name='code';code.value=r.code;
+      const file=document.createElement('input');file.type='file';file.name='boleto';file.accept='.pdf';file.required=true;file.setAttribute('aria-label','Boleto bancário em PDF');
+      const ok=document.createElement('input');ok.type='hidden';ok.name='confirm';ok.value='yes';
+      const b=document.createElement('button');b.type='submit';b.textContent='Disponibilizar boleto emitido pelo banco';upload.append(code,file,ok,b);upload.onsubmit=e=>{e.preventDefault();if(confirm('Confirme o beneficiário, valor e validade do boleto emitido pelo banco antes de disponibilizar.'))run('attachQuoteBoleto',upload,history);};a.append(upload);
+    }
+    if(['Aguardando pagamento','Boleto disponível','Comprovante em análise'].includes(r.paymentState)){
+      const b=document.createElement('button');b.type='button';b.textContent='Confirmar crédito no banco';b.onclick=()=>{const amount=prompt('Confira o extrato bancário e informe o valor recebido em reais (ex.: 1300,00).');if(amount===null)return;const num=Number(amount.replace(',','.'));if(!Number.isFinite(num)||num<=0)return;if(confirm('Confirma que o crédito efetivo foi localizado na conta da Editora?'))run('confirmQuotePayment',{code:r.code,amount:num.toFixed(2),confirm:true},history);};a.append(b);
+    }
+    if(r.status==='Emitido'&&!r.acceptedAt){const b=document.createElement('button');b.type='button';b.textContent='Revogar';b.onclick=()=>{if(confirm('Revogar '+r.protocol+'? A verificação pública indicará revogação.'))run('revokeQuote',r.code,history);};a.append(b);}
     d.append(h,p,a);target.append(d);
   }
 }
@@ -186,7 +204,7 @@ form.onsubmit=e=>{
   if(!confirm('Emitir a versão definitiva com assinatura institucional e QR de autenticação?'))return;
   form.elements.quoteItems.value=JSON.stringify(getItems());
   announce('Emitindo orçamento…');
-  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total)+' · '+(v.waState||''));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));q('quote-list').replaceChildren(d);});
+  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total)+' · '+(v.waState||''));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));if(v.contractUrl){d.append(link(v.contractUrl,'Link privado de contratação'));const copy=document.createElement('button');copy.type='button';copy.textContent='Copiar link privado';copy.onclick=()=>navigator.clipboard.writeText(v.contractUrl).catch(()=>{const t=document.createElement('textarea');t.value=v.contractUrl;t.readOnly=true;d.append(t);t.select();});d.append(copy);}q('quote-list').replaceChildren(d);});
 };
 })();
 </script>

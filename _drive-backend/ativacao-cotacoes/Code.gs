@@ -465,7 +465,8 @@ function issueQuote(form){
     const waState=email&&whatsapp?quoteNotice_(code,record,'ISSUED'):'Sem contato completo';
     record.whatsappState=waState;
     try{saveQuoteNoticeState_(sheet,code,record);}catch(e){console.warn('Estado WhatsApp não gravado.');}
-    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,waState};
+    let contractUrl='';try{contractUrl=commerceAccess_(code,total);}catch(e){console.warn('Acesso comercial pendente: '+protocol);}
+    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,waState,contractUrl};
   }catch(e){
     if(!writeStarted){if(pdf)cleanup_(()=>pdf.setTrashed(true));stored.forEach(f=>cleanup_(()=>f.setTrashed(true)));}
     throw e;
@@ -474,8 +475,9 @@ function issueQuote(form){
 function listQuotes(){
   authorize_();
   const s=quoteSheet_(false);if(!s||s.getLastRow()<2)return [];
+  const commerce=new Map();try{const sh=commerceSheet_(false);if(sh.getLastRow()>1)sh.getRange(2,1,sh.getLastRow()-1,12).getDisplayValues().forEach(v=>commerce.set(v[0],v));}catch(e){}
   return s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues().reverse().filter(v=>v[0]).map(v=>{
-    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,waState:d.whatsappState||'Não conferido',origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:v[6]?'https://drive.google.com/file/d/'+v[6]+'/view':'',url:v[5]?'https://publisherujn.com/editora/validar/?c='+v[0]:'',attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
+    const d=JSON.parse(v[7]),fin=commerce.get(v[0]);return {paymentState:fin?.[5]||'Sem acesso comercial',acceptedAt:fin?.[2]||'',method:fin?.[4]||'',paidAt:fin?.[10]||'',receiptUrl:fin?.[8]?'https://drive.google.com/file/d/'+fin[8]+'/view':'',boletoUrl:fin?.[9]?'https://drive.google.com/file/d/'+fin[9]+'/view':'',code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,waState:d.whatsappState||'Não conferido',origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:v[6]?'https://drive.google.com/file/d/'+v[6]+'/view':'',url:v[5]?'https://publisherujn.com/editora/validar/?c='+v[0]:'',attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
   });
 }
 function retryQuoteNotice(code){
@@ -484,7 +486,7 @@ function retryQuoteNotice(code){
 }
 function revokeQuote(code){
   authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);
-  try{const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');r.sheet.getRange(r.row,5).setValue('Revogado');const d=JSON.parse(r.v[7]);d.protocol=r.v[1];d.whatsappState=quoteNotice_(code,d,'REVOKED');saveQuoteNoticeState_(r.sheet,code,d);return listQuotes();}finally{lock.releaseLock();}
+  try{const r=quoteRow_(String(code));if(!r)throw new Error('Orçamento não encontrado.');let c=null;try{c=commerceRow_(code);}catch(e){}if(c?.v[2]||c?.v[4])throw new Error('Orçamento aceito: confira cancelamento e eventual devolução antes de revogar.');r.sheet.getRange(r.row,5).setValue('Revogado');const d=JSON.parse(r.v[7]);d.protocol=r.v[1];d.whatsappState=quoteNotice_(code,d,'REVOKED');saveQuoteNoticeState_(r.sheet,code,d);return listQuotes();}finally{lock.releaseLock();}
 }
 
 // QR Code Model 2, versão 5-L, byte mode, máscara 0, PNG local sem serviço externo.
@@ -536,7 +538,7 @@ function quoteQrPng_(value){
   return Utilities.newBlob(png.map(v=>v>127?v-256:v),'image/png','validacao.png');
 }
 
-function initializeQuoteRegistry(){authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);try{const s=quoteSheet_(true);quoteFolder_();return 'Registro de cotações pronto: '+s.getName();}finally{lock.releaseLock();}}
+function initializeQuoteRegistry(){authorize_();const lock=LockService.getScriptLock();lock.waitLock(15000);try{const s=quoteSheet_(true);quoteFolder_();commerceSheet_(true);return 'Registro de cotações pronto: '+s.getName();}finally{lock.releaseLock();}}
 
 
 function normalizeQuoteWhatsApp_(input){
@@ -564,4 +566,80 @@ function quoteNotice_(code,data,event){
 function saveQuoteNoticeState_(sheet,code,record){
   const found=sheet.getRange(2,1,sheet.getLastRow()-1,1).createTextFinder(code).matchEntireCell(true).matchCase(true).findNext();
   if(found)sheet.getRange(found.getRow(),8).setValue(JSON.stringify(record));
+}
+
+
+const COMMERCE_TAB_='Comercial de orçamentos';
+const COMMERCE_HEADERS_=['Código','SHA-256 acesso','Aceite em','Aceitante declarado','Forma de pagamento','Situação financeira','Atualizado em','Valor em centavos','Comprovante privado','Boleto privado','Pagamento confirmado em','Conferido por'];
+function commerceSheet_(create){
+  const id=PropertiesService.getScriptProperties().getProperty('EDITORIAL_SPREADSHEET_ID');
+  const ss=SpreadsheetApp.openById(id);let sh=ss.getSheetByName(COMMERCE_TAB_);
+  if(!sh&&create){sh=ss.insertSheet(COMMERCE_TAB_);sh.getRange(1,1,1,COMMERCE_HEADERS_.length).setValues([COMMERCE_HEADERS_]);sh.setFrozenRows(1);}
+  if(!sh)throw new Error('Registro comercial não inicializado.');
+  const h=sh.getRange(1,1,1,COMMERCE_HEADERS_.length).getDisplayValues()[0];
+  if(COMMERCE_HEADERS_.some((v,i)=>v!==h[i]))throw new Error('Cabeçalhos comerciais inválidos.');
+  return sh;
+}
+function commerceRow_(code){
+  if(!/^[a-f0-9]{32}$/.test(code))return null;
+  const sh=commerceSheet_(false);if(sh.getLastRow()<2)return null;
+  const f=sh.getRange(2,1,sh.getLastRow()-1,1).createTextFinder(code).matchEntireCell(true).matchCase(true).findNext();
+  return f?{sheet:sh,row:f.getRow(),v:sh.getRange(f.getRow(),1,1,12).getDisplayValues()[0]}:null;
+}
+function commerceHash_(value){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value,Utilities.Charset.UTF_8).map(v=>(v&255).toString(16).padStart(2,'0')).join('');}
+function commerceAccess_(code,total){
+  const sh=commerceSheet_(false);
+  if(commerceRow_(code))throw new Error('Acesso comercial já cadastrado.');
+  const token=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'');
+  Sheets.Spreadsheets.Values.append({values:[[code,commerceHash_(token),'','','','Aguardando aceite',new Date().toISOString(),String(total),'','','','']]},sh.getParent().getId(),"'"+COMMERCE_TAB_+"'!A:L",{valueInputOption:'RAW',insertDataOption:'INSERT_ROWS'});
+  return 'https://publisherujn.com/editora/contratar/#'+code+'.'+token;
+}
+function commerceReadQuote_(code){
+  const sh=quoteSheet_(false);if(!sh||sh.getLastRow()<2)return null;
+  const f=sh.getRange(2,1,sh.getLastRow()-1,1).createTextFinder(code).matchEntireCell(true).matchCase(true).findNext();
+  if(!f)return null;const v=sh.getRange(f.getRow(),1,1,8).getDisplayValues()[0];
+  return {v,data:JSON.parse(v[7])};
+}
+function commerceSet_(c,col,values){
+  Sheets.Spreadsheets.Values.update({values:[values.map(String)]},c.sheet.getParent().getId(),"'"+COMMERCE_TAB_+"'!"+col+c.row,{valueInputOption:'RAW'});
+}
+function commerceUpdate_(c,changes){
+  const v=c.v.slice();for(const [k,val] of Object.entries(changes))v[Number(k)]=String(val);
+  v[6]=new Date().toISOString();
+  commerceSet_(c,'C',v.slice(2));c.v=v;
+}
+function commerceNotify_(code,q,event){
+  try{return quoteNotice_(code,q.data,event);}catch(e){return 'Pendente — aviso não confirmado';}
+}
+
+function initializeQuoteCommerce(){
+  authorize_();const l=LockService.getScriptLock();l.waitLock(15000);try{commerceSheet_(true);return 'Registro comercial inicializado.';}finally{l.releaseLock();}
+}
+function prepareQuoteContract(code){
+  authorize_();const l=LockService.getScriptLock();l.waitLock(15000);
+  try{
+    const q=commerceReadQuote_(code);if(!q||q.v[4]!=='Emitido'||!q.v[5]||q.v[3]<quoteDay_(new Date()))throw new Error('Orçamento não está vigente.');
+    const c=commerceRow_(code);if(!c)return commerceAccess_(code,q.data.total);
+    const token=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'');commerceSet_(c,'B',[commerceHash_(token)]);
+    return 'https://publisherujn.com/editora/contratar/#'+code+'.'+token;
+  }finally{l.releaseLock();}
+}
+function attachQuoteBoleto(form){
+  authorize_();const l=LockService.getScriptLock();l.waitLock(15000);
+  try{
+    const code=String(form.code||''),c=commerceRow_(code),q=commerceReadQuote_(code);
+    if(!c||!q||q.v[4]!=='Emitido'||q.v[3]<quoteDay_(new Date())||c.v[5]!=='Boleto solicitado'||c.v[4]!=='Boleto'||form.confirm!=='yes')throw new Error('Confira a solicitação e o boleto emitido pelo banco.');
+    const b=quoteFiles_({source1:form.boleto})[0];if(!b||b.getContentType()!=='application/pdf')throw new Error('Anexe o boleto bancário em PDF.');
+    const f=quoteFolder_().createFile(b.setName(q.v[1]+'-boleto.pdf'));commerceUpdate_(c,{9:f.getId(),5:'Boleto disponível'});
+    commerceNotify_(code,q,'BOLETO_READY');return listQuotes();
+  }finally{l.releaseLock();}
+}
+function confirmQuotePayment(input){
+  authorize_();const l=LockService.getScriptLock();l.waitLock(15000);
+  try{
+    const code=String(input.code||''),c=commerceRow_(code),q=commerceReadQuote_(code);
+    if(!c||!q||q.v[4]!=='Emitido'||!c.v[2]||!['Aguardando pagamento','Boleto disponível','Comprovante em análise'].includes(c.v[5])||input.confirm!==true)throw new Error('Pagamento não está disponível para conferência.');
+    if(String(input.amount)!==(Number(c.v[7])/100).toFixed(2))throw new Error('Valor confirmado não corresponde ao orçamento.');
+    commerceUpdate_(c,{5:'Pago — conferido pela Editora',10:new Date().toISOString(),11:Session.getActiveUser().getEmail()});commerceNotify_(code,q,'PAID');return listQuotes();
+  }finally{l.releaseLock();}
 }
