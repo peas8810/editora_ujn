@@ -114,7 +114,7 @@ function issueQuote(form){
   const requester=field_(form.requester,250,'o solicitante',true), subject=field_(form.subject,250,'o objeto',true);
   const conditions=field_(form.conditions,4000,'as condições',true), request=field_(form.request,25000,'a solicitação');
   const email=field_(form.email,200,'o e-mail');
-  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('E-mail inválido.');
+  if(email&&!quoteEmailAddress_(email))throw new Error('E-mail inválido.');
   const whatsapp=form.whatsapp?normalizeQuoteWhatsApp_(form.whatsapp):'';
   const whatsappOptIn=Boolean(whatsapp&&email&&form.whatsappNoticeConsent==='yes');
   const days=Number(form.validDays);if(!Number.isInteger(days)||days<1||days>365)throw new Error('Validade de 1 a 365 dias.');
@@ -143,7 +143,7 @@ function issueQuote(form){
     body.appendParagraph('Solicitante: '+requester).editAsText().setBold(true);
     body.appendParagraph('Objeto: '+subject);
     const table=body.appendTable([['Serviço / descrição','Qtd.','Valor unitário','Subtotal'],...items.map(i=>[i.name,String(i.qty),quoteMoney_(i.cents),quoteMoney_(i.qty*i.cents)])]);
-    for(let j=0;j<4;j++){table.getRow(0).getCell(j).setBackgroundColor('#123a66').editAsText().setForegroundColor('#ffffff').setBold(true);}
+    for(let j=0;j<4;j++){const cell=table.getRow(0).getCell(j);cell.setBackgroundColor('#123a66');cell.getChild(0).asParagraph().editAsText().setForegroundColor('#ffffff').setBold(true);}
     body.appendParagraph('VALOR TOTAL: '+quoteMoney_(total)).setHeading(DocumentApp.ParagraphHeading.HEADING2).editAsText().setForegroundColor('#123a66');
     body.appendParagraph('Condições comerciais').setHeading(DocumentApp.ParagraphHeading.HEADING3);
     body.appendParagraph(conditions);
@@ -164,10 +164,11 @@ function issueQuote(form){
     if(data.length>49000)throw new Error('Dados muito extensos. Reduza a descrição.');
     writeStarted=true;
     Sheets.Spreadsheets.Values.append({values:[[code,protocol,date,expiry,'Emitido',hash,pdf.getId(),data]]},sheet.getParent().getId(),"'"+QUOTE_TAB+"'!A:H",{valueInputOption:'RAW',insertDataOption:'INSERT_ROWS'});
+    const emailState=sendQuotePdfEmail_(record,blob,url,expiry);record.emailState=emailState;
     const waState=email&&whatsapp?quoteNotice_(code,record,'ISSUED'):'Sem contato completo';
     record.whatsappState=waState;
     try{saveQuoteNoticeState_(sheet,code,record);}catch(e){console.warn('Estado WhatsApp não gravado.');}
-    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,waState};
+    return {protocol,url,pdfUrl:pdf.getUrl(),total,expiry,emailState,waState};
   }catch(e){
     if(!writeStarted){if(pdf)cleanup_(()=>pdf.setTrashed(true));stored.forEach(f=>cleanup_(()=>f.setTrashed(true)));}
     throw e;
@@ -177,7 +178,7 @@ function listQuotes(){
   authorize_();
   const s=quoteSheet_(false);if(!s||s.getLastRow()<2)return [];
   return s.getRange(2,1,s.getLastRow()-1,8).getDisplayValues().reverse().filter(v=>v[0]).map(v=>{
-    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,weeklyOptIn:d.weeklyReminderOptIn===true,remindersStopped:d.remindersStopped===true,reminderCompatible:quoteBookScope_(d.items||[]),lastReminderDay:d.lastReminderDay||'',lastReminderState:d.lastReminderState||'',reminderHistory:d.reminderHistory||[],waState:d.whatsappState||'Não conferido',origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:v[6]?'https://drive.google.com/file/d/'+v[6]+'/view':'',url:v[5]?'https://publisherujn.com/editora/validar/?c='+v[0]:'',attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
+    const d=JSON.parse(v[7]);return {code:v[0],protocol:v[1],date:v[2],expiry:v[3],status:v[4],requester:d.requester,subject:d.subject,total:d.total,email:d.email||'',whatsapp:d.whatsapp||'',optIn:d.whatsappOptIn===true,weeklyOptIn:d.weeklyReminderOptIn===true,remindersStopped:d.remindersStopped===true,reminderCompatible:quoteBookScope_(d.items||[]),lastReminderDay:d.lastReminderDay||'',lastReminderState:d.lastReminderState||'',reminderHistory:d.reminderHistory||[],waState:d.whatsappState||'Não conferido',emailState:d.emailState||'Não conferido',origin:d.issuer==='portal-publico'?'Portal público':'Administrativo',pdfUrl:v[6]?'https://drive.google.com/file/d/'+v[6]+'/view':'',url:v[5]?'https://publisherujn.com/editora/validar/?c='+v[0]:'',attachments:(d.sourceIds||[]).map(id=>'https://drive.google.com/file/d/'+id+'/view')};
   });
 }
 function retryQuoteNotice(code){
@@ -287,4 +288,17 @@ function stopQuoteWhatsApp(code){
     const d=JSON.parse(r.v[7]);d.whatsappOptIn=false;d.weeklyReminderOptIn=false;d.remindersStopped=true;d.whatsappOptOutAt=new Date().toISOString();
     saveQuoteNoticeState_(r.sheet,code,d);return listQuotes();
   }finally{lock.releaseLock();}
+}
+
+
+function quoteEmailAddress_(v){return /^[A-Za-z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(v)&&v.length<=200;}
+function sendQuotePdfEmail_(record,blob,url,expiry){
+  if(!record.email)return 'Sem e-mail';
+  if(!quoteEmailAddress_(record.email))return 'E-mail inválido';
+  try{
+    if(MailApp.getRemainingDailyQuota()<1)return 'Pendente — limite de e-mail atingido';
+    const msg='Seu orçamento foi emitido pela Editora UJN.\n\nProtocolo: '+record.protocol+'\nValor: '+quoteMoney_(record.total)+'\nValidade: '+quoteDisplayDay_(expiry)+'\n\nO PDF original está em anexo. Verifique a autenticidade em '+url+'\n\nEm caso de dúvidas, entre em contato com contato@ujn.ojsbr.com.\n\nEditora UJN';
+    MailApp.sendEmail({to:record.email,subject:'Orçamento emitido | Editora UJN | '+record.protocol,body:msg,name:'Editora UJN',replyTo:'contato@ujn.ojsbr.com',attachments:[blob.setName(record.protocol+'.pdf')]});
+    return 'E-mail enviado';
+  }catch(e){console.warn('Falha de e-mail para '+record.protocol+': '+e.name);return 'E-mail pendente — envio não confirmado';}
 }

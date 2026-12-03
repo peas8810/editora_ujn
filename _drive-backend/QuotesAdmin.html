@@ -70,7 +70,7 @@ function renderHistory(){
   for(const r of rows){
     const d=document.createElement('div');d.className='proposal';
     const h=document.createElement('h3');h.textContent=r.protocol+' — '+(expired(r)?'Vencido':r.status);
-    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry+' · '+r.origin+' · '+(r.email||'Sem e-mail')+' · '+(r.whatsapp||'Sem WhatsApp')+' · '+(r.optIn?'Avisos autorizados':'Sem autorização de avisos')+' · '+(r.waState||'Não conferido')+' · Lembretes: '+(!r.optIn||!r.weeklyOptIn?'Sem autorização':r.remindersStopped?'Encerrados':!r.reminderCompatible?'Modelo incompatível':expired(r)||r.status!=='Emitido'?'Inativos':'Programados')+(r.lastReminderDay?' · Último: '+r.lastReminderDay+' — '+r.lastReminderState:'');
+    const p=document.createElement('p');p.textContent=r.requester+' · '+r.subject+' · '+money(r.total)+' · validade '+r.expiry+' · '+r.origin+' · '+(r.email||'Sem e-mail')+' · '+(r.whatsapp||'Sem WhatsApp')+' · '+(r.optIn?'Avisos autorizados':'Sem autorização de avisos')+' · '+(r.waState||'Não conferido')+' · E-mail: '+(r.emailState||'Não conferido')+' · Lembretes: '+(!r.optIn||!r.weeklyOptIn?'Sem autorização':r.remindersStopped?'Encerrados':!r.reminderCompatible?'Modelo incompatível':expired(r)||r.status!=='Emitido'?'Inativos':'Programados')+(r.lastReminderDay?' · Último: '+r.lastReminderDay+' — '+r.lastReminderState:'');
     const a=document.createElement('div');a.className='actions';if(r.pdfUrl)a.append(link(r.pdfUrl,'Abrir PDF privado'));if(r.url)a.append(link(r.url,'Verificar QR Code'));
     (r.attachments||[]).forEach((url,i)=>a.append(link(url,'Anexo '+(i+1))));
     if(r.status==='Em análise'){const b=document.createElement('button');b.type='button';b.textContent='Preparar cotação manual';b.onclick=()=>{form.hidden=false;form.elements.requester.value=r.requester;form.elements.email.value=r.email;form.elements.whatsapp.value=r.whatsapp;form.elements.whatsappNoticeConsent.checked=r.optIn;form.elements.weeklyReminderConsent.checked=r.weeklyOptIn&&!r.remindersStopped;form.elements.subject.value=r.subject;form.scrollIntoView({behavior:'smooth'});};a.append(b);}
@@ -99,7 +99,7 @@ form.onsubmit=e=>{
   if(!confirm('Emitir a versão definitiva com assinatura institucional e QR de autenticação?'))return;
   form.elements.quoteItems.value=JSON.stringify(getItems());
   announce('Emitindo orçamento…');
-  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total)+' · '+(v.waState||''));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));q('quote-list').replaceChildren(d);});
+  run('issueQuote',form,v=>{form.reset();items.replaceChildren();total();form.hidden=true;q('quote-extracted').hidden=true;q('quote-source').value='';q('quote-warnings').textContent='';announce('Emitido: '+v.protocol+' · '+money(v.total)+' · '+(v.emailState||'')+' · WhatsApp: '+(v.waState||''));const d=document.createElement('div');d.className='actions';d.append(link(v.pdfUrl,'Abrir e baixar PDF'),link(v.url,'Verificar autenticidade'));q('quote-list').replaceChildren(d);});
 };
 })();
 </script>
