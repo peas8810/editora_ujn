@@ -1,6 +1,26 @@
 (() => {
   const languages = { pt: 'pt-BR', en: 'en', es: 'es' };
   const phrases = new Map(`
+Orçamentos|Quotes|Presupuestos
+Entrar com Google|Sign in with Google|Iniciar sesión con Google
+Acesso administrativo|Administrative access|Acceso administrativo
+Gestão editorial em um só lugar.|Editorial management in one place.|Gestión editorial en un solo lugar.
+Gerencie orçamentos, contatos, submissões e obras em uma área privada da Editora UJN.|Manage quotes, contacts, submissions and books in the private UJN Publishing area.|Gestione presupuestos, contactos, envíos y obras en el área privada de Editorial UJN.
+Acesso restrito|Restricted access|Acceso restringido
+Use a conta Google autorizada pela Editora.|Use the Google account authorized by the publisher.|Use la cuenta de Google autorizada por la editorial.
+A autenticação é feita pelo Google. A Editora não solicita sua senha neste site.|Authentication is handled by Google. The publisher does not ask for your password on this website.|Google realiza la autenticación. La editorial no solicita su contraseña en este sitio.
+Verificando disponibilidade do acesso…|Checking access availability…|Comprobando la disponibilidad del acceso…
+Acesso administrativo temporariamente indisponível.|Administrative access temporarily unavailable.|Acceso administrativo temporalmente no disponible.
+Visão geral|Overview|Vista general
+Cotações e orçamentos|Quotes and estimates|Cotizaciones y presupuestos
+Contatos de orçamentos|Quote contacts|Contactos de presupuestos
+Avisos e lembretes|Notifications and reminders|Avisos y recordatorios
+Catálogo de obras|Book catalog|Catálogo de obras
+Voltar ao site|Return to website|Volver al sitio
+Administração da Editora UJN|UJN Publishing administration|Administración de Editorial UJN
+Central de Orçamentos|Quote center|Centro de presupuestos
+Recuperar PDF|Retrieve PDF|Recuperar PDF
+Verificar autenticidade|Verify authenticity|Verificar autenticidad
 Idioma|Language|Idioma
 Explore o catálogo de livros digitais da Editora UJN. Consulte obras, autorias e seus registros editoriais.|Explore UJN Publishing’s digital book catalog. Find books, authors and publishing records.|Explore el catálogo de libros digitales de Editorial UJN. Consulte obras, autorías y registros editoriales.
 Editora UJN — início|UJN Publishing home|Inicio de Editorial UJN

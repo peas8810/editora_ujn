@@ -6,9 +6,9 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f8f6ef">
   <link rel="icon" href="../../assets/ujn-logo.png">
-  <link rel="stylesheet" href="../style.css?v=idiomas">
+  <link rel="stylesheet" href="../style.css?v=gestao6">
   <title>Área administrativa | Editora UJN</title>
-  <script defer src="../idiomas.js?v=1"></script>
+  <script defer src="../idiomas.js?v=gestao6"></script>
 </head>
 <body>
   <header class="masthead"><div class="shell top"><a class="brand" href="../"><img class="brand-logo" src="../../assets/ujn-logo.png" alt="" width="48" height="48"><span>Editora UJN</span></a><a class="outline" href="../">Voltar ao catálogo</a>
@@ -18,15 +18,9 @@
         <option value="es" lang="es">Español</option>
       </select>
 </div></header>
-  <main class="shell access">
-    <p class="eyebrow"><span></span> Editora UJN</p>
-    <h2>Área administrativa</h2>
-    <p>Entre com a conta Google administrativa autorizada para gerenciar cotações, orçamentos, submissões e o catálogo de obras.</p>
-    <a class="primary" id="open-panel" hidden>Abrir painel administrativo</a>
-    <p id="panel-status" role="status">Verificando disponibilidade do painel…</p>
-  </main>
+  <main class="shell admin-login-wrap"><div><p class="eyebrow"><span></span> Editora UJN</p><h1>Gestão editorial em um só lugar.</h1><p>Gerencie orçamentos, contatos, submissões e obras em uma área privada da Editora UJN.</p><div class="admin-login-modules"><span>Cotações e orçamentos</span><span>Contatos de orçamentos</span><span>Submissões de livros</span><span>Catálogo de obras</span></div></div><section class="admin-login-card" aria-labelledby="login-title"><p class="eyebrow"><span></span> Acesso restrito</p><h2 id="login-title">Acesso administrativo</h2><p>Use a conta Google autorizada pela Editora.</p><a class="primary" id="open-panel" hidden>Entrar com Google</a><p id="panel-status" role="status">Verificando disponibilidade do acesso…</p><p class="login-note">A autenticação é feita pelo Google. A Editora não solicita sua senha neste site.</p><a href="../">Voltar ao site</a></section></main>
   <script type="module">
-    const { setText, localizedUrl } = window.editorialLanguage;
+    const { setText, localizedUrl } = window.editorialLanguage || {setText:(e,s)=>e.textContent=s,localizedUrl:u=>u};
     const status = document.getElementById('panel-status');
     try {
       const response = await fetch('../config.json', { cache: 'no-store' });
@@ -40,7 +34,7 @@
       link.hidden = false;
       status.hidden = true;
     } catch {
-      setText(status, 'O painel de envio ainda aguarda a ativação da conta Google responsável.');
+      setText(status, 'Acesso administrativo temporariamente indisponível.');
     }
   </script>
 </body>
