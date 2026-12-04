@@ -7,5 +7,5 @@
   "nativeDocumentsApi": "https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-editora-native-documents",
   "nativeDocumentsEnabled": true,
   "nativeVerificationEnabled": true,
-  "nativeQuoteIssuanceEnabled": false
+  "nativeQuoteIssuanceEnabled": true
 }

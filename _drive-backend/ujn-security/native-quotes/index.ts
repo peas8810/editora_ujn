@@ -1,5 +1,5 @@
 const ORIGIN="https://publisherujn.com",ROOT=Deno.env.get("SUPABASE_URL")!,KEY=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const UPSTREAM="https://script.google.com/macros/s/AKfycbx-obmVer7OVyGdRtZGqhDMrK7zI8SvtSHlIsXqZP_XSN1hh_QDSRAjx644kFBo0cWVlQ/exec";
+const UPSTREAM="https://script.google.com/macros/s/AKfycbzuxPMLO6DsFo8Tk6aIhtlVh7PwXXF-RXYPNwRQo0hiqK1bNmP721OJ6jPsyVup0_WZqQ/exec";
 const H={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"content-type","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const out=(status:number,data:unknown)=>Response.json(data,{status,headers:H});
 const enc=new TextEncoder(),hex=(a:Uint8Array)=>Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");
