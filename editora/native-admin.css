@@ -1,4 +1,59 @@
 .native-admin{max-width:1250px;margin:36px auto 70px}.native-admin h1{font-size:clamp(2.7rem,6vw,4.5rem);margin:14px 0}.admin-card{background:#fffdf8;border:1px solid #d8d9d4;border-radius:12px;padding:24px;margin:20px 0}.admin-card h2{margin:0 0 16px}.admin-card label{display:block;font-weight:650;margin:16px 0 8px}.admin-card input{padding:12px;border:1px solid #aab5c0;border-radius:5px;max-width:100%;background:white}.admin-card form input{width:180px;margin-right:8px}.native-admin button{cursor:pointer;padding:10px 15px}.native-admin button:disabled{opacity:.55;cursor:wait}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.metrics>div{background:white;padding:15px;border:1px solid #d8d9d4;border-radius:8px}.metrics strong{display:block;font-size:2rem;color:#123a66}.scroll{overflow:auto}.scroll table{width:100%;min-width:800px;border-collapse:collapse;font-size:.9rem}.scroll td,.scroll th{text-align:left;padding:10px;border-bottom:1px solid #ddd;vertical-align:top;overflow-wrap:anywhere}.scroll th{background:#edf1f5}.secret{font-family:monospace;overflow-wrap:anywhere;background:#f1f1eb;padding:12px}#status{overflow-wrap:anywhere}[hidden]{display:none!important}
 .mfa-qr-frame{display:flex;justify-content:center;align-items:center;width:fit-content;max-width:100%;padding:12px;background:#fff;border:1px solid #d8d9d4;border-radius:8px;margin:16px 0}.mfa-qr-frame img{display:block;width:256px;max-width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated}.native-admin #mfa-panel h2{font-size:clamp(1.55rem,3vw,2.3rem)}
 
-.module-nav,.admin-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}.module-nav button[aria-pressed="true"]{background:#123a66;color:#fff}.scroll td{white-space:pre-line}.ops{min-width:150px}.ops a,.ops button{display:block;margin-bottom:6px;font-size:.85rem}.admin-card summary{cursor:pointer;font-weight:650}#quote-table table{min-width:1250px}
+.module-nav,.admin-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}.module-nav button[aria-pressed="true"]{background:#123a66;color:#fff}.scroll td{white-space:pre-line}.ops{min-width:150px}.ops a,.ops button{display:block;margin-bottom:6px;font-size:.85rem}.admin-card summary{cursor:pointer;font-weight:650}
+
+/* Gestão responsiva: margens, colunas legíveis e ações sem recorte. */
+.native-admin.shell{width:min(1700px,calc(100% - 48px));max-width:none;min-width:0}
+.native-admin .admin-card{min-width:0;max-width:100%;padding:clamp(16px,2vw,26px)}
+.native-admin .admin-card h2{font-size:clamp(1.75rem,3vw,2.6rem)}
+.native-admin .module-nav,.native-admin .admin-tools{align-items:center;gap:8px}
+.native-admin .module-nav button,.native-admin .admin-tools button,.native-admin .ops button{border:1px solid #b9c5ce;border-radius:6px;background:#fff;color:#123a66}
+.native-admin .module-nav button[aria-pressed=true]{background:#123a66;color:#fff;border-color:#123a66}
+.native-admin #search{width:min(100%,520px);min-width:0;display:block}
+.native-admin .scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto}
+.native-admin .scroll table{width:100%;min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse}
+.native-admin .scroll th,.native-admin .scroll td{padding:11px 8px;overflow-wrap:anywhere;word-break:normal;line-height:1.45;font-size:.86rem;text-align:left}
+.native-admin .scroll th{font-weight:650;white-space:normal}
+.native-admin .scroll tbody tr:hover{background:#f4f7fa}
+.native-admin #quote-table th:nth-child(1){width:17%}
+.native-admin #quote-table th:nth-child(2){width:8%}
+.native-admin #quote-table th:nth-child(3){width:14%}
+.native-admin #quote-table th:nth-child(4){width:9%}
+.native-admin #quote-table th:nth-child(5){width:11%}
+.native-admin #quote-table th:nth-child(6){width:13%}
+.native-admin #quote-table th:nth-child(7){width:10%}
+.native-admin #quote-table th:nth-child(8){width:6%}
+.native-admin #quote-table th:nth-child(9){width:12%}
+.native-admin #quote-table td:nth-child(4){white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;font-weight:650}
+.native-admin .ops{min-width:0}
+.native-admin .ops a,.native-admin .ops button{display:block;width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3;text-align:center;font-size:.78rem;padding:7px 6px;margin:0 0 6px}
+.native-admin .ops a{border:1px solid #d6dee5;border-radius:5px;text-decoration:none;color:#123a66;background:#f8fafc}
+.native-admin .ops a:hover,.native-admin .ops button:hover:not(:disabled){background:#e8eff6}
+.native-admin .ops button:first-child{background:#123a66;color:#fff;border-color:#123a66}
+.native-admin .ops button:first-child:hover:not(:disabled){background:#204b72}
+.native-admin #quote-table td:nth-child(6){color:#234d44}
+/* Below desktop widths use labelled record cards instead of squeezing 9 columns. */
+@media(max-width:1280px){
+ .native-admin .scroll{overflow:visible}
+ .native-admin .scroll table,.native-admin .scroll tbody{display:block;width:100%}
+ .native-admin .scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .native-admin .scroll tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;background:#fff;border:1px solid #d8e0e6;border-radius:9px;padding:12px 16px;margin-bottom:12px}
+ .native-admin .scroll td{display:block;min-width:0;width:auto;padding:9px 0;border:0;white-space:pre-line}
+ .native-admin .scroll td::before{content:attr(data-label);display:block;font-size:.72rem;font-weight:650;color:#536475;margin-bottom:5px}
+ .native-admin #quote-table td:first-child{grid-column:span 2}
+ .native-admin .scroll td.ops{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid #e4e9ed;padding-top:12px}
+ .native-admin .scroll td.ops::before{flex-basis:100%}
+ .native-admin .ops a,.native-admin .ops button{width:auto;max-width:100%;margin:0;padding:8px 12px;text-align:left}
+}
+@media(max-width:700px){
+ .native-admin.shell{width:calc(100% - 24px);margin-top:20px}
+ .native-admin .admin-card{padding:14px}
+ .native-admin .scroll tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:12px}
+ .native-admin #quote-table td:first-child{grid-column:1/-1}
+ .native-admin .module-nav button{flex:1 1 42%;padding:10px 8px}
+ .native-admin .admin-tools a,.native-admin .admin-tools button{max-width:100%;white-space:normal}
+}
+@media(max-width:360px){
+ .native-admin .scroll tr{grid-template-columns:minmax(0,1fr)}
+}
