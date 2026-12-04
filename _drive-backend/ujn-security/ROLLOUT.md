@@ -39,3 +39,6 @@ API ujn-editora-native-quotes implantada, página /editora/orcamento/solicitar/ 
 
 ## Ativação do portal nativo
 Implantação pública versão 3 de 03/12/2026 21:05; gateway Supabase versão 3 com novo upstream. Testes HTTP: catálogo autenticado 200, 27 serviços; análise textual 200, plan2 e extra3; emissão sem confirmação 400; origem externa 403. nativeQuoteIssuanceEnabled=true. Mantidos URLs legados e contingência no caso de falha de catálogo. Ainda falta teste de emissão completa no navegador, hash/recuperação de novo PDF, e entrega de mensagens e e-mail, sem simular contatos de terceiros. Nenhum orçamento real foi criado nestes testes.
+
+## Administração nativa — expansão 04/12/2026
+API v4: consultas de catálogo e submissões, registros complementares, confirmação real da Meta, PDF original com SHA-256 e consulta de código existente. Interface por módulos, CSV local com proteção contra fórmulas. A conta de serviço é leitora: nenhuma permissão ampliada. Operações mutáveis permanecem na implantação privada até integração autenticada e homologada, preservando cron e dados existentes. Nova cotação tabelada usa portal público existente. MFA mantido. Não desativar painel anterior.
