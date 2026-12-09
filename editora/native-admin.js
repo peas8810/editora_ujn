@@ -27,7 +27,7 @@ async function auth(path,method='GET',body){
  if(!r.ok)throw Error(r.status===429?'Muitas tentativas. Tente novamente mais tarde.':'Não foi possível concluir a autenticação ('+r.status+').');
  return r.status===204?{}:await r.json();
 }
-function wipe(){sessionEpoch++;access='';factor='';records=[];moduleRecords=[];activeModule='quotes';clearTimeout(timer);e('module-rows').replaceChildren();e('private-code').textContent='';e('private-code-panel').hidden=true;e('dashboard').hidden=true;e('mfa-panel').hidden=true;e('login-panel').hidden=false;e('logout').hidden=true;clearQr();e('otp').value='';e('search').value='';e('rows').replaceChildren();}
+function wipe(){document.getElementById('doi-dialog')?.remove();sessionEpoch++;access='';factor='';records=[];moduleRecords=[];activeModule='quotes';clearTimeout(timer);e('module-rows').replaceChildren();e('private-code').textContent='';e('private-code-panel').hidden=true;e('dashboard').hidden=true;e('mfa-panel').hidden=true;e('login-panel').hidden=false;e('logout').hidden=true;clearQr();e('otp').value='';e('search').value='';e('rows').replaceChildren();}
 async function logout(){try{if(access)await auth('/logout?scope=local','POST');}catch{}finally{wipe();status('Sessão desta central encerrada.');}}
 function acceptSession(v){if(typeof v.access_token!=='string')throw Error('Sessão inválida.');access=v.access_token;clearTimeout(timer);timer=setTimeout(()=>{void logout();},Math.min(900,Number(v.expires_in)||900)*1000);}
 async function load(){
@@ -72,7 +72,7 @@ function render(){
   e('module-head').replaceChildren();for(const x of cols){const th=document.createElement('th');th.textContent=x;e('module-head').append(th);}
   for(const r of rows){const tr=document.createElement('tr');
    if(activeModule==='contacts'){[r.name,r.email,r.phone,r.protocol,String(r.count)].forEach(x=>cell(tr,x));}
-   else if(activeModule==='books'){[r.isbn,r.title,r.authors,r.category,r.year,r.status].forEach(x=>cell(tr,x));const ops=cell(tr,'');ops.textContent='';ops.className='ops';link(ops,'PDF',r.document);link(ops,'Capa',r.cover);link(ops,'Página',r.page);for(const z of r.records||[]){link(ops,z.label+' '+z.code,z.url||z.document);}}
+   else if(activeModule==='books'){[r.isbn,r.title,r.authors,r.category,r.year,r.status].forEach(x=>cell(tr,x));const ops=cell(tr,'');ops.textContent='';ops.className='ops';link(ops,'PDF',r.document);link(ops,'Capa',r.cover);link(ops,'Página',r.page);for(const z of r.records||[]){link(ops,z.label+' '+z.code,z.url||z.document);}if(r.isbn)action(ops,(r.records||[]).some(z=>/\bdoi\b/i.test(z.label||''))?'Consultar DOI':'Gerar / consultar DOI',()=>openDoi(r));}
    else{[r.protocol,r.date,r.name,[r.email,r.phone].filter(Boolean).join('\n'),r.title,r.status,r.amount].forEach(x=>cell(tr,x));const ops=cell(tr,'');ops.textContent='';ops.className='ops';link(ops,'Documento original',r.document);link(ops,'QR Pix',r.pix);}
    mod.append(tr);
   }
@@ -102,3 +102,76 @@ e('mfa-form').onsubmit=async ev=>{ev.preventDefault();if(busy||!access||!validId
 e('logout').onclick=logout;e('refresh').onclick=async()=>{if(busy)return;setBusy(true);try{await load();}catch(err){await logout();status(err.message);}finally{setBusy(false);}};e('search').oninput=render;
 const query=new URLSearchParams(location.search),code=query.get('code');
 if(code||query.has('error')||location.hash){history.replaceState(null,'',location.pathname);const saved=sessionStorage.getItem(PKCE);sessionStorage.removeItem(PKCE);if(code&&saved){setBusy(true);try{const p=JSON.parse(saved);if(typeof p.verifier!=='string'||Date.now()-p.at>600000||Date.now()<p.at)throw Error('Login expirado. Entre novamente.');acceptSession(await auth('/token?grant_type=pkce','POST',{auth_code:code,code_verifier:p.verifier}));await prepare();}catch(err){await logout();status(err.message);}finally{setBusy(false);}}else status('Login não concluído. Confira a configuração do endereço de retorno e entre novamente.');}
+
+async function doiRequest(payload){
+ const epoch=sessionEpoch;
+ const r=await fetch(ROOT+'/functions/v1/ujn-editora-book-doi',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+access,apikey:KEY},body:JSON.stringify(payload),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000)});
+ if(epoch!==sessionEpoch||!access)throw Error('Sessão encerrada.');
+ const v=await r.json().catch(()=>({}));if(!r.ok)throw Error(v.error||'Serviço DOI indisponível ('+r.status+').');return v;
+}
+async function openDoi(record){
+ const isbn=String(record.isbn||'').replace(/[\s-]/g,'');
+ const d=document.createElement('dialog');d.id='doi-dialog';d.className='doi-dialog';d.setAttribute('aria-labelledby','doi-heading');
+ document.getElementById('doi-dialog')?.remove();document.querySelector('.native-admin').append(d);
+ const make=(tag,text='',cls='')=>{const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x;};
+ const h=make('h2','Gerenciar DOI do livro');h.id='doi-heading';const top=make('div','','doi-top'),close=make('button','Fechar');close.type='button';close.onclick=()=>d.close();top.append(h,close);d.append(top);
+ const info=make('div','','doi-summary'),notice=make('p','Consultando cadastro editorial…','doi-notice');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');d.append(info,notice);
+ d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ let data;try{data=await doiRequest({action:'inspect',isbn});}catch(err){notice.textContent=err.message;return;}if(!d.isConnected)return;
+ const {book,doi,current,config}=data;
+ const detail=(label,value)=>{const x=make('p');x.append(make('strong',label+': '),document.createTextNode(value||'—'));info.append(x);};
+ detail('Obra',book.title);detail('ISBN',book.isbn);detail('Autoria cadastrada',book.authors);detail('Ano',book.year);detail('Situação editorial',book.status);detail('Ambiente',config.mode==='production'?'Produção — registro oficial':'Teste — não gera DOI ativo');detail(current?'DOI reservado':'DOI sugerido',doi);
+ link(info,'Abrir página pública do livro ↗',book.url);
+ const panel=make('div','','doi-fields');d.append(panel);
+ let working=false;
+ const run=async fn=>{if(working||!access||!d.isConnected)return;working=true;panel.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=true);try{await fn();}catch(err){if(d.isConnected)notice.textContent=err.message;}finally{working=false;panel.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=false);}};
+ const btn=(label,fn,cls='')=>{const b=make('button',label,cls);b.type='button';b.onclick=()=>run(fn);return b;};
+ const displayCurrent=(v,note='')=>{
+  panel.replaceChildren();
+  const names={sending:'Envio iniciado — não repetir',submitted:'Recebido — aguardando processamento',unknown:'Resultado não confirmado — revisar log',registered:'Registrado na Crossref'};
+  const p=make('p','Situação: '+(names[v.state]||v.state),'doi-state');panel.append(p,make('p','Lote: '+v.batch_id),make('p',v.detail||''));notice.textContent=note||'O registro só é ativo após confirmação na Crossref.';
+  if(v.state==='registered'){link(panel,'https://doi.org/'+v.doi,'https://doi.org/'+v.doi);panel.append(make('p','Para publicar no catálogo, registre o DOI na aba Registros complementares da planilha (ISBN, DOI, código e link oficial).'));const copy=btn('Copiar DOI',async()=>{await navigator.clipboard.writeText(v.doi);notice.textContent='DOI copiado.';});panel.append(copy);}
+  else panel.append(btn('Consultar situação na Crossref',async()=>{const x=await doiRequest({action:'check',isbn});if(d.isConnected)displayCurrent(x.current,x.note);}));
+ };
+ if(current){displayCurrent(current);return;}
+ if(book.existing.length){notice.textContent='DOI já cadastrado. Não será gerado outro identificador.';for(const x of book.existing){panel.append(make('p',x.code));link(panel,'Consultar registro ↗',x.url);}return;}
+ if(!/^publicad[oa]$/i.test(book.status)){notice.textContent='O DOI só pode ser registrado após a publicação da obra no catálogo.';return;}
+ notice.textContent=config.enabled?'Revise os metadados antes de depositar.':'Depósito bloqueado até configurar as credenciais Crossref no servidor. A revisão do XML já está disponível.';
+ const fields=make('div','','doi-grid');panel.append(fields);
+ const selectField=(label,values)=>{const l=make('label',label),s=document.createElement('select');for(const [v,t] of values){const o=make('option',t);o.value=v;s.append(o);}l.append(s);fields.append(l);return s;};
+ const type=selectField('Tipo de obra',[['monograph','Monografia / livro autoral'],['edited_book','Coletânea / livro organizado']]);
+ const language=selectField('Idioma',[['pt','Português'],['en','Inglês'],['es','Espanhol']]);
+ const media=selectField('Formato do ISBN',[['','Selecione o formato'],['electronic','Eletrônico'],['print','Impresso']]);
+ const section=make('section','','doi-contributors');section.append(make('h3','Autores e organizadores'),make('p','Confira os nomes com o cadastro acima. Separe nomes e sobrenomes; não inclua titulações acadêmicas.'));
+ const people=make('div','','doi-people');section.append(people);panel.append(section);
+ const addPerson=()=>{
+  if(people.children.length>=50)return;
+  const row=make('div','','doi-person');
+  const field=(label,max)=>{const l=make('label',label),i=document.createElement('input');i.maxLength=max;i.autocomplete='off';l.append(i);row.append(l);return i;};
+  const given=field('Nome(s)',150),surname=field('Sobrenome',150),roleLabel=make('label','Função'),role=document.createElement('select');
+  for(const [v,t] of [['author','Autor(a)'],['editor','Organizador(a)']]){const o=make('option',t);o.value=v;role.append(o);}
+  roleLabel.append(role);row.append(roleLabel);const orcid=field('ORCID (opcional)',45);
+  const remove=make('button','Remover');remove.type='button';remove.onclick=()=>{row.remove();invalidate();};row.append(remove);row.read=()=>({given:given.value.trim(),surname:surname.value.trim(),role:role.value,orcid:orcid.value.trim()});people.append(row);
+ };
+ const add=make('button','+ Adicionar pessoa');add.type='button';add.onclick=()=>{addPerson();invalidate();};section.append(add);
+ const review=make('div','','doi-review');review.hidden=true;panel.append(review);
+ let approved=null;
+ function invalidate(){approved=null;review.hidden=true;review.replaceChildren();}
+ panel.addEventListener('input',invalidate);panel.addEventListener('change',invalidate);
+ addPerson();
+ const payload=()=>({isbn,expectedTitle:book.title,bookType:type.value,language:language.value,media:media.value,contributors:Array.from(people.children,x=>x.read())});
+ const preview=btn('Revisar e gerar XML',async()=>{
+  invalidate();const p=payload();if(!p.media||!p.contributors.length||p.contributors.some(x=>!x.surname)){notice.textContent='Preencha formato, nome e sobrenome dos responsáveis.';return;}
+  const v=await doiRequest({...p,action:'preview'});if(!d.isConnected)return;
+  approved={...p,reviewHash:v.reviewHash};review.hidden=false;review.append(make('h3','Revisão do depósito'),make('p','DOI: '+v.doi),make('p','Prévia XML: conferência de campos e duplicidades. A validação definitiva ocorre no processamento Crossref.'));
+  const pre=make('pre',v.xml,'doi-xml');review.append(pre);
+  review.append(btn('Baixar XML de revisão',async()=>saveBlob(new Blob([v.xml],{type:'application/xml'}),'crossref-'+isbn+'.xml')));
+  if(v.config.enabled){review.append(btn(v.config.mode==='production'?'Confirmar depósito oficial':'Confirmar depósito de teste',async()=>{
+   if(!approved)return;
+   if(!window.confirm(v.config.mode==='production'?'Confirmar registro oficial deste livro? A Crossref poderá cobrar pelo registro.':'Enviar somente ao ambiente de testes da Crossref?'))return;
+   const result=await doiRequest({...approved,action:'deposit',confirm:true});if(d.isConnected)displayCurrent(result.current,result.note);
+  },'primary'));}
+  notice.textContent=v.config.enabled?'Metadados conferidos. Confirme somente após revisar.':'XML preparado. O depósito automático ainda está desabilitado.';
+ },'primary');
+ panel.insertBefore(preview,review);
+}
