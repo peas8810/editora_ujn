@@ -1,6 +1,6 @@
 // UJN DOI registration gateway; reuses the established master/AAL2/session verification.
 const ORIGIN="https://publisherujn.com", U=Deno.env.get("SUPABASE_URL")!, K=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const enc=new TextEncoder(), headers={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"content-type,authorization,apikey","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
+const enc=new TextEncoder(), headers={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"content-type,authorization,apikey","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const out=(status:number,data:unknown)=>Response.json(data,{status,headers});
 const b64=(a:Uint8Array)=>{let s="";for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");};
 const b64str=(s:string)=>b64(enc.encode(s));
@@ -84,6 +84,7 @@ async function catalogBook(isbn:string){
 const dbHeaders={apikey:K,authorization:"Bearer "+K,"content-type":"application/json",Prefer:"return=representation"};
 async function db(isbn:string,method="GET",body?:unknown){
  const qs=new URLSearchParams({isbn:"eq."+isbn,mode:"eq."+mode(),select:"isbn,doi,state,batch_id,title,url,mode,created_at,updated_at,detail"});
+ if(method==="POST"){qs.delete("isbn");qs.delete("mode");}
  const r=await fetch(U+"/rest/v1/ujn_editora_book_doi?"+qs,{method,headers:dbHeaders,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(6000),redirect:"error"});
  if(r.status===409)fail("Já existe um depósito para este ISBN. Consulte o andamento antes de qualquer nova tentativa.");
  if(!r.ok)throw Error("database");
@@ -137,6 +138,18 @@ function metadata(b:any,book:any,doi:string,batch:string){
 Deno.serve(async req=>{
  if(req.headers.get("origin")!==ORIGIN)return new Response(null,{status:403,headers:{"Cache-Control":"no-store"}});
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
+ if(req.method==="GET"){
+  // Public lookup exposes only the confirmed, production DOI for a single ISBN.
+  const isbn=new URL(req.url).searchParams.get("isbn")||"";
+  if(!isbnValid(isbn))return out(422,{error:"ISBN inválido."});
+  try{
+   const qs=new URLSearchParams({isbn:"eq."+isbn,mode:"eq.production",state:"eq.registered",select:"doi",limit:"1"});
+   const r=await fetch(U+"/rest/v1/ujn_editora_book_doi?"+qs,{headers:{apikey:K,authorization:"Bearer "+K},signal:AbortSignal.timeout(5000),redirect:"error"});
+   if(!r.ok)return out(503,{error:"Registro indisponível."});
+   const v=(await r.json())[0];
+   return Response.json({doi:v?.doi||null},{headers:{...headers,"Cache-Control":"public, max-age=300"}});
+  }catch{return out(503,{error:"Registro indisponível."});}
+ }
  if(req.method!=="POST")return out(405,{error:"Método inválido."});
  try{
   const auth=await authorized(req);if(auth!==200)return out(auth,{error:"Acesso restrito à administração máster com segundo fator."});
@@ -152,10 +165,10 @@ Deno.serve(async req=>{
    if(current.state==="registered")return out(200,{current});
    const work=await cr("works/"+encodeURIComponent(current.doi));
    if(!work)return out(200,{current,note:"Registro ainda não encontrado na API pública. Confira também o e-mail de processamento da Crossref."});
-   const same=clean(work.DOI).toLowerCase()===current.doi.toLowerCase()&&bookTypes.has(work.type)&&work.ISBN?.some((x:any)=>norm(x)===b.isbn)&&clean(work.title?.[0])===current.title&&clean(work.URL||"")!==""&&work.resource?.primary?.URL===current.url;
+   const same=clean(work.DOI).toLowerCase()===current.doi.toLowerCase()&&bookTypes.has(work.type)&&work.ISBN?.some((x:any)=>norm(x)===b.isbn)&&clean(work.title?.[0])===current.title&&clean(work.URL||"")!==""&&(work.resource?.primary?.URL||"")===current.url;
    if(!same)return out(409,{error:"DOI encontrado, mas os metadados divergem. Confira o log oficial antes de qualquer ação."});
    const updated=await db(b.isbn,"PATCH",{state:"registered",updated_at:new Date().toISOString(),detail:"Metadados conferidos na Crossref REST API."});
-   return out(200,{current:updated,note:"Registro localizado e metadados conferidos. Inclua o DOI em Registros complementares para sincronização pública."});
+   return out(200,{current:updated,note:"Registro localizado e metadados conferidos. O DOI confirmado fica disponível para a página pública do livro."});
   }
   if(current)return out(409,{error:"Já existe um depósito para este ISBN neste ambiente. Use Consultar situação."});
   if(book.existing.length)return out(409,{error:"Já há DOI cadastrado na planilha. Preserve o registro existente."});
