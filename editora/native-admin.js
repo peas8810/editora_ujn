@@ -130,7 +130,7 @@ async function openDoi(record){
   panel.replaceChildren();
   const names={sending:'Envio iniciado — não repetir',submitted:'Recebido — aguardando processamento',unknown:'Resultado não confirmado — revisar log',registered:'Registrado na Crossref'};
   const p=make('p','Situação: '+(names[v.state]||v.state),'doi-state');panel.append(p,make('p','Lote: '+v.batch_id),make('p',v.detail||''));notice.textContent=note||'O registro só é ativo após confirmação na Crossref.';
-  if(v.state==='registered'){link(panel,'https://doi.org/'+v.doi,'https://doi.org/'+v.doi);panel.append(make('p','Para publicar no catálogo, registre o DOI na aba Registros complementares da planilha (ISBN, DOI, código e link oficial).'));const copy=btn('Copiar DOI',async()=>{await navigator.clipboard.writeText(v.doi);notice.textContent='DOI copiado.';});panel.append(copy);}
+  if(v.state==='registered'){link(panel,'https://doi.org/'+v.doi,'https://doi.org/'+v.doi);panel.append(make('p','O DOI confirmado é disponibilizado automaticamente na página pública do livro. A planilha permanece como fonte original do catálogo.'));const copy=btn('Copiar DOI',async()=>{await navigator.clipboard.writeText(v.doi);notice.textContent='DOI copiado.';});panel.append(copy);}
   else panel.append(btn('Consultar situação na Crossref',async()=>{const x=await doiRequest({action:'check',isbn});if(d.isConnected)displayCurrent(x.current,x.note);}));
  };
  if(current){displayCurrent(current);return;}
@@ -144,7 +144,7 @@ async function openDoi(record){
  const media=selectField('Formato do ISBN',[['','Selecione o formato'],['electronic','Eletrônico'],['print','Impresso']]);
  const section=make('section','','doi-contributors');section.append(make('h3','Autores e organizadores'),make('p','Confira os nomes com o cadastro acima. Separe nomes e sobrenomes; não inclua titulações acadêmicas.'));
  const people=make('div','','doi-people');section.append(people);panel.append(section);
- const addPerson=()=>{
+ const addPerson=(suggestion='')=>{
   if(people.children.length>=50)return;
   const row=make('div','','doi-person');
   const field=(label,max)=>{const l=make('label',label),i=document.createElement('input');i.maxLength=max;i.autocomplete='off';l.append(i);row.append(l);return i;};
@@ -152,13 +152,18 @@ async function openDoi(record){
   for(const [v,t] of [['author','Autor(a)'],['editor','Organizador(a)']]){const o=make('option',t);o.value=v;role.append(o);}
   roleLabel.append(role);row.append(roleLabel);const orcid=field('ORCID (opcional)',45);
   const remove=make('button','Remover');remove.type='button';remove.onclick=()=>{row.remove();invalidate();};row.append(remove);row.read=()=>({given:given.value.trim(),surname:surname.value.trim(),role:role.value,orcid:orcid.value.trim()});people.append(row);
+  const words=suggestion.trim().split(/\s+/);
+  if(words.length>=2&&!suggestion.includes(',')){surname.value=words.pop();given.value=words.join(' ');}
  };
  const add=make('button','+ Adicionar pessoa');add.type='button';add.onclick=()=>{addPerson();invalidate();};section.append(add);
  const review=make('div','','doi-review');review.hidden=true;panel.append(review);
  let approved=null;
  function invalidate(){approved=null;review.hidden=true;review.replaceChildren();}
  panel.addEventListener('input',invalidate);panel.addEventListener('change',invalidate);
- addPerson();
+ const suggestions=book.authors.split(/;|\n/).map(x=>x.trim()).filter(Boolean);
+ if(suggestions.length>0&&suggestions.length<=50&&suggestions.every(x=>!x.includes(',')&&x.split(/\s+/).length>=2)){
+  suggestions.forEach(addPerson);section.append(make('p','Os nomes foram separados automaticamente como sugestão. Confirme sobrenomes compostos e a função de cada pessoa antes de depositar.'));
+ }else addPerson();
  const payload=()=>({isbn,expectedTitle:book.title,bookType:type.value,language:language.value,media:media.value,contributors:Array.from(people.children,x=>x.read())});
  const preview=btn('Revisar e gerar XML',async()=>{
   invalidate();const p=payload();if(!p.media||!p.contributors.length||p.contributors.some(x=>!x.surname)){notice.textContent='Preencha formato, nome e sobrenome dos responsáveis.';return;}
