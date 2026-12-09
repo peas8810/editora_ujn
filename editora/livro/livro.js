@@ -57,6 +57,23 @@ try {
     document.head.append(canonical);
     showBook(book);
     document.addEventListener("editorial-language-change", () => showBook(book));
+    // The catalog sheet remains the primary source. Only confirmed production DOIs
+    // from the separate Crossref ledger are shown; outages never hide the book.
+    if (!book.records.some(r => /\bdoi\b/i.test(r.label || "") && !/cap[ií]tulo/i.test(r.label || ""))) {
+      void (async () => {
+        try {
+          const url = new URL("https://jufnkfyvqgkrxsbctqqk.supabase.co/functions/v1/ujn-editora-book-doi");
+          url.searchParams.set("isbn", book.isbn);
+          const response = await fetch(url, { credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(6000) });
+          if (!response.ok) return;
+          const {doi} = await response.json();
+          if (typeof doi !== "string" || !/^10\.61164\/ujn\.b\.[a-f0-9]{24}$/.test(doi)) return;
+          book.records.push({label:"DOI",code:doi,url:"https://doi.org/"+doi,documentUrl:""});
+          showBook(book);
+        } catch { /* The existing catalog remains available. */ }
+      })();
+    }
+
   } else {
     setText(status, "Obra não encontrada no catálogo.");
   }
