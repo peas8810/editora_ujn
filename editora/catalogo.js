@@ -31,7 +31,13 @@ function bookCard(book) {
   bookUrl.searchParams.set("isbn", book.isbn);
   link.href = bookUrl.href;
   link.setAttribute("aria-label", text("Ver livro {title}", { title: book.title }));
-  card.append(bookCover(book), body, link);
+  card.append(bookCover(book), body);
+  if (book.isbn) {
+    const isbn = el("p", "", "card-isbn");
+    isbn.append(el("strong", "ISBN"), document.createTextNode(" " + book.isbn));
+    card.append(isbn);
+  }
+  card.append(link);
   return card;
 }
 
