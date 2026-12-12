@@ -14,7 +14,7 @@ function showBook(book) {
 
   const actions = el("div", "", "obra-acoes");
   const pdf = externalLink(text("Ler livro ↗"), book.documentUrl, "primary");
-  const registry = externalLink(text("Consultar registro do ISBN ↗"), book.isbnUrl, "outline");
+  const registry = externalLink(text("Consultar ISBN na CBL ↗"), "https://www.cblservicos.org.br/isbn/pesquisa/", "outline");
   for (const link of [pdf, registry]) {
     if (link) actions.append(link);
   }
@@ -34,7 +34,7 @@ function showBook(book) {
     details.append(el("dt", label), definition);
   }
   const isbnCode = String(book.isbn || "").trim();
-  const isbnLink = externalLink(isbnCode + " ↗", book.isbnUrl, "isbn-record-link");
+  const isbnLink = externalLink(isbnCode + " ↗", "https://www.cblservicos.org.br/isbn/pesquisa/", "isbn-record-link");
   if (isbnLink) {
     isbnLink.style.textDecoration = "underline";
     isbnLink.style.textUnderlineOffset = "3px";
