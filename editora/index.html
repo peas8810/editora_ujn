@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#f8f6ef">
   <link rel="canonical" href="https://publisherujn.com/editora/">
   
-  <link rel="stylesheet" href="style.css?v=premium1">
-  <script defer src="idiomas.js?v=premium1"></script>
-  <script type="module" src="catalogo.js?v=premium1"></script>
+  <link rel="stylesheet" href="style.css?v=store2">
+  <script defer src="idiomas.js?v=store2"></script>
+  <script type="module" src="catalogo.js?v=store2"></script>
   <script type="module" src="carrossel.js?v=idiomas"></script>
   <title>Editora UJN | Catálogo de livros</title>
 <link rel="icon" type="image/png" sizes="48x48" href="/editora/favicon.png?v=1">
 </head>
-<body>
+<body class="store-home">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <header class="masthead">
     <div class="shell top">
@@ -37,22 +37,28 @@
     </div>
   </header>
   <main id="conteudo" class="shell">
-    <section class="hero" aria-labelledby="titulo">
+    <section class="hero store-hero" aria-labelledby="titulo">
+      <img class="store-backdrop" src="biblioteca.webp" alt="" width="1200" height="704" fetchpriority="high">
       <div class="hero-text">
         <p class="eyebrow"><span></span> Editora UJN</p>
-        <h1 id="titulo">Livros que<br>compartilham<br><em>conhecimento.</em></h1>
-        <p class="intro">Conheça as obras da Editora UJN. Acesse os livros digitais, consulte suas informações bibliográficas e confira os registros de cada publicação.</p>
+        <h1 id="titulo">Grandes ideias merecem permanecer.</h1>
+        <p class="intro">Transformamos conhecimento em obras que atravessam fronteiras, gerações e culturas.</p>
         <div class="hero-actions">
           <a class="primary" href="publicar/">Quero publicar meu livro</a>
           <a class="outline" href="#catalogo">Explorar catálogo</a>
           <a class="outline" href="orcamento/">Solicitar orçamento</a>
         </div>
       </div>
-      <figure class="hero-image">
-        <img src="biblioteca.webp" width="1200" height="704" alt="" fetchpriority="high">
-      </figure>
     </section>
-    <section class="premium-promise" aria-label="Editora UJN"><div><strong>Registro editorial</strong><p>Consulte os dados do ISBN na fonte oficial.</p></div><div><strong>Conhecimento acessível</strong><p>Explore as obras digitais do catálogo.</p></div><div><strong>Seu legado editorial</strong><p>Conheça os autores e suas obras.</p></div></section>
+    <section class="premium-promise" aria-label="Editora UJN"><div><a href="https://www.cblservicos.org.br/isbn/pesquisa/" target="_blank" rel="noopener noreferrer"><strong>Registro editorial</strong><p>Consulte os dados do ISBN na fonte oficial.</p></a></div><div><a href="#catalogo"><strong>Conhecimento acessível</strong><p>Explore as obras digitais do catálogo.</p></a></div><div><a href="autores/"><strong>Seu legado editorial</strong><p>Conheça os autores e suas obras.</p></a></div></section>
+    <section class="store-section" id="store-launches" hidden aria-labelledby="store-launches-title">
+      <div class="store-heading"><div><p class="eyebrow"><span></span> Acervo digital</p><h2 id="store-launches-title">Publicações em destaque</h2><p>Descubra as obras do nosso catálogo editorial.</p></div><a class="outline" href="#catalogo">Explorar catálogo</a></div>
+      <div id="store-shelf" class="store-shelf"></div>
+    </section>
+    <section class="store-section" aria-labelledby="store-area-title">
+      <div class="store-heading"><div><h2 id="store-area-title">Explore por área do conhecimento</h2><p>Encontre a próxima leitura na sua área de interesse.</p></div><a class="outline" href="areas/">Áreas do Conhecimento</a></div>
+      <div id="store-areas" class="store-areas"></div>
+    </section>
     <section class="catalog" id="catalogo" aria-labelledby="tit-catalogo">
       <div class="catalog-head">
         <div><p class="eyebrow"><span></span> Acervo digital</p><h2 id="tit-catalogo">Catálogo editorial</h2></div>
@@ -75,6 +81,7 @@
       <div><p class="eyebrow"><span></span> Transparência editorial</p><h2 id="isbn-trust-title">Consulte o ISBN na fonte oficial</h2><p>Confira os dados bibliográficos das publicações na Agência Brasileira do ISBN, da Câmara Brasileira do Livro (CBL).</p></div>
       <a class="outline" href="https://www.cblservicos.org.br/isbn/pesquisa/" target="_blank" rel="noopener noreferrer">Consultar ISBN na CBL ↗</a>
     </section>
+    <section class="store-invite" aria-labelledby="store-invite-title"><div><p class="eyebrow">Editora UJN</p><h2 id="store-invite-title">Seu próximo livro começa aqui.</h2><p>Transforme sua pesquisa, experiência ou história em uma publicação com identidade própria.</p></div><a class="primary" href="publicar/">Quero publicar meu livro</a></section>
     <section class="editorial-carousel" aria-labelledby="titulo-carrossel" aria-roledescription="carrossel">
       <h2 id="titulo-carrossel">Registros e plataformas editoriais</h2>
       <div class="carousel-stage">
