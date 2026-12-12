@@ -42,12 +42,42 @@ function bookCard(book) {
   return card;
 }
 
+function renderStore() {
+  const shelf = byId("store-shelf");
+  if (!shelf) return;
+  shelf.replaceChildren();
+  // The catalogue's order is used for presentation, not a popularity ranking.
+  for (const b of books.slice(0, 3)) {
+    const a = el("a", "", "store-feature");
+    const url = new URL("./livro/", import.meta.url);
+    url.searchParams.set("isbn", b.isbn);
+    a.href = url.href;
+    const d = el("div");
+    d.append(el("p", [b.category,b.year].filter(Boolean).join(" · "), "tag"), el("h3", b.title), el("p", b.authors, "muted"), el("p", "ISBN "+b.isbn, "muted"), el("span", text("Conhecer a obra →"), "store-read"));
+    a.append(bookCover(b),d); shelf.append(a);
+  }
+  byId("store-launches").hidden = !books.length;
+  const areas = byId("store-areas");
+  areas.replaceChildren();
+  const groups = [["Ciências Exatas e da Terra","ciencias-exatas-e-da-terra"],["Ciências Biológicas","ciencias-biologicas"],["Engenharias","engenharias"],["Ciências da Saúde","ciencias-da-saude"],["Ciências Agrárias","ciencias-agrarias"],["Ciências Sociais Aplicadas","ciencias-sociais-aplicadas"],["Ciências Humanas","ciencias-humanas"],["Linguística, Letras e Artes","linguistica-letras-e-artes"],["Multidisciplinar","multidisciplinar"]];
+  for(const [name] of groups) {
+    const count=books.filter(b=>categoryKey(b.category||"")===categoryKey(name)).length;
+    const a=el("a","","store-area");
+    a.href="/editora/areas/";
+    if(count) {
+      a.href="#catalogo";
+      a.onclick=()=>{category.value=name; search.value=""; render();};
+    }
+    a.append(el("strong",text(name)),el("span",text(count===1?"1 obra":"{count} obras",{count}),"muted"),el("span","→"));
+    areas.append(a);
+  }
+}
 function render() {
   const term = normalize(search.value.trim());
   const isbn = normalizedIsbn(term) || term.replace(/[\s-]/g, "");
   const isIsbnSearch = /^\d+[\dx]?$/.test(isbn);
   const filtered = books.filter((book) => {
-    const text = [book.title, book.authors, book.isbn, ...book.records.map((record) => record.code)].join(" ");
+    const text = [book.title, book.authors, book.isbn, ...(book.records || []).map((record) => record.code)].join(" ");
     return (!category.value || book.category === category.value)
       && (normalize(text).includes(term) || (isIsbnSearch && book.isbn.includes(isbn)));
   });
@@ -71,7 +101,7 @@ function renderArea() {
 try {
   books = await loadBooks();
   const authors = byId("featured-authors");
-  if (authors) { const draw = () => { authors.replaceChildren(); const names = [...new Map(books.flatMap(authorNames).map(n=>[authorKey(n),n])).values()]; for(const n of names){const a=el("a","","premium-author");a.href="/editora/autores/?autor="+encodeURIComponent(authorKey(n));a.append(el("span",n.split(/\\s+/).slice(0,2).map(w=>w[0]).join(""),"author-monogram"),el("strong",n),el("span",text("Ver perfil →"),"muted"));authors.append(a);} }; draw(); document.addEventListener("editorial-language-change",draw); }
+  if (authors) { const draw = () => { authors.replaceChildren(); const names = [...new Map(books.flatMap(authorNames).map(n=>[authorKey(n),n])).values()]; for(const n of names){const a=el("a","","premium-author");a.href="/editora/autores/?autor="+encodeURIComponent(authorKey(n));a.append(el("span",n.split(/\s+/).slice(0,2).map(w=>w[0]).join(""),"author-monogram"),el("strong",n),el("span",text("Ver perfil →"),"muted"));authors.append(a);} }; draw(); document.addEventListener("editorial-language-change",draw); }
   if (areaKey) {
     books = books.filter((book) => categoryKey(book.category || "") === areaKey);
     document.addEventListener("editorial-language-change", renderArea);
@@ -83,6 +113,8 @@ try {
     document.addEventListener("editorial-language-change", render);
     byId("filters").hidden = false;
     render();
+    renderStore();
+    document.addEventListener("editorial-language-change", renderStore);
   } else {
     showState("Nenhuma obra publicada", "As próximas publicações serão apresentadas aqui.");
   }
