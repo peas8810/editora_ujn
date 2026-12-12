@@ -8,6 +8,30 @@ Consultar registro do ISBN ↗|View ISBN record ↗|Consultar registro del ISBN 
 Transparência editorial|Editorial transparency|Transparencia editorial
 Consulte o ISBN na fonte oficial|Check the ISBN at the official source|Consulte el ISBN en la fuente oficial
 Confira os dados bibliográficos das publicações na Agência Brasileira do ISBN, da Câmara Brasileira do Livro (CBL).|Check publication bibliographic data at the Brazilian ISBN Agency of the Brazilian Book Chamber (CBL).|Consulte los datos bibliográficos de las publicaciones en la Agencia Brasileña del ISBN, de la Cámara Brasileña del Libro (CBL).
+Como citar esta obra|How to cite this book|Cómo citar esta obra
+Estilo de referência|Citation style|Estilo de referencia
+Referência bibliográfica|Bibliographic reference|Referencia bibliográfica
+Copiar referência|Copy citation|Copiar referencia
+Referência copiada.|Citation copied.|Referencia copiada.
+Selecione e copie o texto.|Select and copy the text.|Seleccione y copie el texto.
+Compartilhar conhecimento|Share knowledge|Compartir conocimiento
+Copiar link|Copy link|Copiar enlace
+Link copiado.|Link copied.|Enlace copiado.
+Compartilhar|Share|Compartir
+Gerar QR Code|Generate QR code|Generar código QR
+Obras relacionadas|Related books|Obras relacionadas
+Seu conhecimento merece uma obra.|Your knowledge deserves a book.|Su conocimiento merece una obra.
+Autores|Authors|Autores
+Autores da Editora UJN|UJN Publishing authors|Autores de Editorial UJN
+Ver perfil →|View profile →|Ver perfil →
+Autor não encontrado.|Author not found.|Autor no encontrado.
+Grandes ideias merecem permanecer.|Great ideas deserve to endure.|Las grandes ideas merecen perdurar.
+Registro editorial|Publishing records|Registro editorial
+Consulte os dados do ISBN na fonte oficial.|Check ISBN data at the official source.|Consulte los datos del ISBN en la fuente oficial.
+Conhecimento acessível|Accessible knowledge|Conocimiento accesible
+Explore as obras digitais do catálogo.|Explore digital books in the catalog.|Explore las obras digitales del catálogo.
+Seu legado editorial|Your publishing legacy|Su legado editorial
+Conheça os autores e suas obras.|Meet the authors and their books.|Conozca a los autores y sus obras.
 Orçamentos|Quotes|Presupuestos
 Entrar com Google|Sign in with Google|Iniciar sesión con Google
 Acesso administrativo|Administrative access|Acceso administrativo
