@@ -33,7 +33,15 @@ function showBook(book) {
     for (const link of links) definition.append(link);
     details.append(el("dt", label), definition);
   }
-  addRow("ISBN", book.isbn);
+  const isbnCode = String(book.isbn || "").trim();
+  const isbnLink = externalLink(isbnCode + " ↗", book.isbnUrl, "isbn-record-link");
+  if (isbnLink) {
+    isbnLink.style.textDecoration = "underline";
+    isbnLink.style.textUnderlineOffset = "3px";
+    addRow("ISBN", "", [isbnLink]);
+  } else {
+    addRow("ISBN", isbnCode);
+  }
   const doiRecord = (book.records || []).find(r => /^DOI$/i.test((r.label || "").trim()) && r.code);
   const doi = String(book.doi || doiRecord?.code || "").trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "");
   if (/^10\.\d{4,9}\/\S+$/i.test(doi)) {
