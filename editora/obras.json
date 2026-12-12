@@ -1,21 +1,6 @@
 {
   "books": [
     {
-      "isbn": "9786597086993",
-      "title": "Da Oficina ao Mercado: como os Artesãos-Formadores estão a moldar o Ensino Profissional no Norte de Moçambique",
-      "authors": "Alexandre Edgar Lourenço Tocoloa; Carlos Luís Mafumissa",
-      "edition": "1ª edição",
-      "format": "Livro digital (PDF)",
-      "category": "Ciências Humanas",
-      "year": "2026",
-      "pages": "69",
-      "description": "A obra apresenta a experiência das oficinas comunitárias do Norte de Moçambique como espaços de formação profissional, empreendedorismo e inclusão econômica. A partir da atuação de Artesãos-Formadores, analisa infraestrutura, metodologias de ensino, segurança no trabalho, formalização de negócios e os impactos do aprendizado prático na trajetória de jovens aprendizes.",
-      "documentUrl": "https://drive.google.com/file/d/1h2OOP4n33sV012rzDVaBfwAf-6Xz7_Et/view",
-      "coverUrl": "https://drive.google.com/thumbnail?id=1BfKJckxpcSP6b_h9wEy-WZTcLb63VkAE&sz=w800",
-      "isbnUrl": "https://www.cblservicos.org.br/servicos/meus-livros/visualizar/?id=ae5def38-7af5-f111-a5eb-002248df3219",
-      "records": []
-    },
-    {
       "isbn": "9786597086986",
       "title": "Empreendedorismo e Emprego Jovem na Economia Distrital no Norte de Moçambique",
       "authors": "Carlos Luís Mafumissa; Alexandre Edgar Lourenço Tocoloa",
@@ -28,6 +13,21 @@
       "documentUrl": "https://drive.google.com/file/d/1oJK5LuyssFOgIyDmrDJ_hcWWuyjW9iOx/view",
       "coverUrl": "https://drive.google.com/thumbnail?id=1g5hRPpzUN_rTRI-N_sxYWDwuPfPW_xtU&sz=w800",
       "isbnUrl": "https://www.cblservicos.org.br/isbn/pesquisa/?page=1&q=978-65-970869-8-6&filtrar_por%5B0%5D=isbn&ord%5B0%5D=relevancia&dir%5B0%5D=asc",
+      "records": []
+    },
+    {
+      "isbn": "9786597086993",
+      "title": "Da Oficina ao Mercado: como os Artesãos-Formadores estão a moldar o Ensino Profissional no Norte de Moçambique",
+      "authors": "Alexandre Edgar Lourenço Tocoloa; Carlos Luís Mafumissa",
+      "edition": "1ª edição",
+      "format": "Livro digital (PDF)",
+      "category": "Ciências Humanas",
+      "year": "2026",
+      "pages": "69",
+      "description": "A obra apresenta a experiência das oficinas comunitárias do Norte de Moçambique como espaços de formação profissional, empreendedorismo e inclusão econômica. A partir da atuação de Artesãos-Formadores, analisa infraestrutura, metodologias de ensino, segurança no trabalho, formalização de negócios e os impactos do aprendizado prático na trajetória de jovens aprendizes.",
+      "documentUrl": "https://drive.google.com/file/d/1h2OOP4n33sV012rzDVaBfwAf-6Xz7_Et/view",
+      "coverUrl": "https://drive.google.com/thumbnail?id=1BfKJckxpcSP6b_h9wEy-WZTcLb63VkAE&sz=w800",
+      "isbnUrl": "https://www.cblservicos.org.br/servicos/meus-livros/visualizar/?id=ae5def38-7af5-f111-a5eb-002248df3219",
       "records": []
     }
   ]
