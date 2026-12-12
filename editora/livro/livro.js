@@ -14,11 +14,17 @@ function showBook(book) {
 
   const actions = el("div", "", "obra-acoes");
   const pdf = externalLink(text("Ler livro ↗"), book.documentUrl, "primary");
-  const registry = externalLink(text("Consultar registro ↗"), book.isbnUrl, "outline");
+  const registry = externalLink(text("Consultar registro do ISBN ↗"), book.isbnUrl, "outline");
   for (const link of [pdf, registry]) {
     if (link) actions.append(link);
   }
   info.append(actions);
+  const trust = el("section", "", "isbn-trust");
+  const copy = el("div");
+  copy.append(el("p", text("Transparência editorial"), "eyebrow"), el("h2", text("Consulte o ISBN na fonte oficial")), el("p", text("Confira os dados bibliográficos das publicações na Agência Brasileira do ISBN, da Câmara Brasileira do Livro (CBL).")));
+  const lookup = externalLink(text("Consultar ISBN na CBL ↗"), "https://www.cblservicos.org.br/isbn/pesquisa/", "outline");
+  trust.append(copy, lookup);
+  info.append(trust);
 
   const details = el("dl");
   function addRow(label, value, links = []) {
