@@ -1,4 +1,5 @@
 import { loadBooks, el, bookCover } from "./acervo.js";
+import { authorLinks, authorNames, authorKey, miniBook } from "./experiencia.js?v=1";
 import { normalizedIsbn } from "./isbn.js";
 
 const { text, setText } = window.editorialLanguage;
@@ -24,7 +25,7 @@ function bookCard(book) {
   body.append(
     el("p", [book.category, book.year].filter(Boolean).join(" · "), "tag"),
     el("h3", book.title),
-    el("p", book.authors, "muted")
+    authorLinks(book)
   );
   const link = el("a", text("Ver livro →"), "card-link");
   const bookUrl = new URL("./livro/", import.meta.url);
@@ -69,6 +70,8 @@ function renderArea() {
 
 try {
   books = await loadBooks();
+  const authors = byId("featured-authors");
+  if (authors) { const draw = () => { authors.replaceChildren(); const names = [...new Map(books.flatMap(authorNames).map(n=>[authorKey(n),n])).values()]; for(const n of names){const a=el("a","","premium-author");a.href="/editora/autores/?autor="+encodeURIComponent(authorKey(n));a.append(el("span",n.split(/\\s+/).slice(0,2).map(w=>w[0]).join(""),"author-monogram"),el("strong",n),el("span",text("Ver perfil →"),"muted"));authors.append(a);} }; draw(); document.addEventListener("editorial-language-change",draw); }
   if (areaKey) {
     books = books.filter((book) => categoryKey(book.category || "") === areaKey);
     document.addEventListener("editorial-language-change", renderArea);
