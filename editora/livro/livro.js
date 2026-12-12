@@ -34,11 +34,20 @@ function showBook(book) {
     details.append(el("dt", label), definition);
   }
   const isbnCode = String(book.isbn || "").trim();
-  const isbnLink = externalLink(isbnCode + " ↗", "https://www.cblservicos.org.br/isbn/pesquisa/", "isbn-record-link");
+  const isbnSearch = (() => {
+    try {
+      const u = new URL(book.isbnUrl);
+      if (u.origin === "https://www.cblservicos.org.br" && u.pathname === "/isbn/pesquisa/" && u.searchParams.get("q")?.trim().replace(/-/g,"") === isbnCode) return u.href;
+    } catch {}
+    if (!/^\d{13}$/.test(isbnCode)) return null;
+    return "https://www.cblservicos.org.br/isbn/pesquisa/?page=1&q=%20" + isbnCode + "%20&filtrar_por%5B0%5D=isbn&ord%5B0%5D=relevancia&dir%5B0%5D=asc";
+  })();
+  const isbnLink = externalLink(text("Consulta ISBN"), isbnSearch, "isbn-record-link");
   if (isbnLink) {
+    isbnLink.style.marginInlineStart = "12px";
+    isbnLink.style.display = "inline-block";
     isbnLink.style.textDecoration = "underline";
-    isbnLink.style.textUnderlineOffset = "3px";
-    addRow("ISBN", "", [isbnLink]);
+    addRow("ISBN", isbnCode, [isbnLink]);
   } else {
     addRow("ISBN", isbnCode);
   }
