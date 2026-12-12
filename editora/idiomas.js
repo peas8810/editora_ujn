@@ -32,6 +32,15 @@ Conhecimento acessível|Accessible knowledge|Conocimiento accesible
 Explore as obras digitais do catálogo.|Explore digital books in the catalog.|Explore las obras digitales del catálogo.
 Seu legado editorial|Your publishing legacy|Su legado editorial
 Conheça os autores e suas obras.|Meet the authors and their books.|Conozca a los autores y sus obras.
+Transformamos conhecimento em obras que atravessam fronteiras, gerações e culturas.|We turn knowledge into books that transcend borders, generations and cultures.|Transformamos el conocimiento en obras que trascienden fronteras, generaciones y culturas.
+Publicações em destaque|Featured books|Obras destacadas
+Descubra as obras do nosso catálogo editorial.|Discover the books in our publishing catalog.|Descubra las obras de nuestro catálogo editorial.
+Conhecer a obra →|Discover the book →|Conocer la obra →
+Explore por área do conhecimento|Explore by field of knowledge|Explore por área del conocimiento
+Encontre a próxima leitura na sua área de interesse.|Find your next read in your field of interest.|Encuentre su próxima lectura en su área de interés.
+Seu próximo livro começa aqui.|Your next book starts here.|Su próximo libro empieza aquí.
+Transforme sua pesquisa, experiência ou história em uma publicação com identidade própria.|Turn your research, experience or story into a publication with its own identity.|Transforme su investigación, experiencia o historia en una publicación con identidad propia.
+Seu conhecimento. Sua história. Seu legado.|Your knowledge. Your story. Your legacy.|Su conocimiento. Su historia. Su legado.
 Orçamentos|Quotes|Presupuestos
 Entrar com Google|Sign in with Google|Iniciar sesión con Google
 Acesso administrativo|Administrative access|Acceso administrativo
