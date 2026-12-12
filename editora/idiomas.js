@@ -1,6 +1,7 @@
 (() => {
   const languages = { pt: 'pt-BR', en: 'en', es: 'es' };
   const phrases = new Map(`
+Consulta ISBN|ISBN lookup|Consulta ISBN
 Consultar ISBN|Search ISBN|Consultar ISBN
 Consultar ISBN na CBL ↗|Search ISBN at CBL ↗|Consultar ISBN en CBL ↗
 Consultar registro do ISBN ↗|View ISBN record ↗|Consultar registro del ISBN ↗
