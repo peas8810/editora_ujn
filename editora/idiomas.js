@@ -1,6 +1,12 @@
 (() => {
   const languages = { pt: 'pt-BR', en: 'en', es: 'es' };
   const phrases = new Map(`
+Consultar ISBN|Search ISBN|Consultar ISBN
+Consultar ISBN na CBL ↗|Search ISBN at CBL ↗|Consultar ISBN en CBL ↗
+Consultar registro do ISBN ↗|View ISBN record ↗|Consultar registro del ISBN ↗
+Transparência editorial|Editorial transparency|Transparencia editorial
+Consulte o ISBN na fonte oficial|Check the ISBN at the official source|Consulte el ISBN en la fuente oficial
+Confira os dados bibliográficos das publicações na Agência Brasileira do ISBN, da Câmara Brasileira do Livro (CBL).|Check publication bibliographic data at the Brazilian ISBN Agency of the Brazilian Book Chamber (CBL).|Consulte los datos bibliográficos de las publicaciones en la Agencia Brasileña del ISBN, de la Cámara Brasileña del Libro (CBL).
 Orçamentos|Quotes|Presupuestos
 Entrar com Google|Sign in with Google|Iniciar sesión con Google
 Acesso administrativo|Administrative access|Acceso administrativo
