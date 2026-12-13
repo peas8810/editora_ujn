@@ -14,9 +14,11 @@ function showBook(book, books) {
   if (book.authors) info.append(authorLinks(book));
 
   const actions = el("div", "", "obra-acoes");
-  const pdf = externalLink(text("Ler livro ↗"), book.documentUrl, "primary");
+  const pdf = externalLink(text("PDF original ↗"), book.documentUrl, "outline");
+  const reader = el("a", text("Ler no UJN Reader"), "primary");
+  reader.href = "../reader/?isbn=" + encodeURIComponent(book.isbn);
   const registry = externalLink(text("Consultar ISBN na CBL ↗"), "https://www.cblservicos.org.br/isbn/pesquisa/", "outline");
-  for (const link of [pdf, registry]) {
+  for (const link of [reader, pdf, registry]) {
     if (link) actions.append(link);
   }
   info.append(actions);
