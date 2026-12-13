@@ -54,7 +54,13 @@ function renderStore() {
     a.href = url.href;
     const d = el("div");
     d.append(el("p", [b.category,b.year].filter(Boolean).join(" · "), "tag"), el("h3", b.title), el("p", b.authors, "muted"), el("p", "ISBN "+b.isbn, "muted"), el("span", text("Conhecer a obra →"), "store-read"));
-    a.append(bookCover(b),d); shelf.append(a);
+    const stage=el("div","","cinema-stage"), volume=el("div","","cinema-volume");
+    volume.append(el("span","","cinema-spine"),el("span","","cinema-pages"),bookCover(b),el("span","","cinema-shine"));stage.append(volume);
+    if(matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches){
+      stage.addEventListener("pointermove",ev=>{const r=stage.getBoundingClientRect();volume.style.setProperty("--ry",(-17+((ev.clientX-r.left)/r.width-.5)*26)+"deg");volume.style.setProperty("--rx",(5-((ev.clientY-r.top)/r.height-.5)*16)+"deg");});
+      stage.addEventListener("pointerleave",()=>{volume.style.removeProperty("--ry");volume.style.removeProperty("--rx");});
+    }
+    a.append(stage,d); shelf.append(a);
   }
   byId("store-launches").hidden = !books.length;
   const areas = byId("store-areas");
