@@ -41,6 +41,16 @@ Encontre a próxima leitura na sua área de interesse.|Find your next read in yo
 Seu próximo livro começa aqui.|Your next book starts here.|Su próximo libro empieza aquí.
 Transforme sua pesquisa, experiência ou história em uma publicação com identidade própria.|Turn your research, experience or story into a publication with its own identity.|Transforme su investigación, experiencia o historia en una publicación con identidad propia.
 Seu conhecimento. Sua história. Seu legado.|Your knowledge. Your story. Your legacy.|Su conocimiento. Su historia. Su legado.
+Ler no UJN Reader|Read in UJN Reader|Leer en UJN Reader
+PDF original ↗|Original PDF ↗|PDF original ↗
+Abrir PDF original ↗|Open original PDF ↗|Abrir PDF original ↗
+Página|Page|Página
+Modo noturno|Night mode|Modo nocturno
+Marcar página|Bookmark page|Marcar página
+Ir ao marcador|Go to bookmark|Ir al marcador
+Tela cheia|Full screen|Pantalla completa
+Arraste o canto da folha ou use as setas para folhear.|Drag the page corner or use the arrows to turn pages.|Arrastre la esquina de la página o use las flechas para hojear.
+Não foi possível abrir o leitor interativo. Use o PDF original.|The interactive reader could not open. Use the original PDF.|No se pudo abrir el lector interactivo. Utilice el PDF original.
 Orçamentos|Quotes|Presupuestos
 Entrar com Google|Sign in with Google|Iniciar sesión con Google
 Acesso administrativo|Administrative access|Acceso administrativo
