@@ -79,7 +79,16 @@ function showBook(book, books) {
   const invite = el("section", "", "premium-panel premium-invite");
   invite.append(el("h2", text("Seu conhecimento merece uma obra.")));
   const publish = el("a", text("Quero publicar meu livro"), "primary"); publish.href = "../publicar/"; invite.append(publish); info.append(invite);
-  article.replaceChildren(bookCover(book), info);
+  const cover = bookCover(book);
+  const visual = el("div", "", "obra-visual");
+  visual.append(cover);
+  if (book.isbn === "9786597086993") {
+    const seal = el("img", "", "obra-ebook-seal");
+    seal.src = "../reader/ebook-selo-2026.webp";
+    seal.alt = "E-book Editora UJN 2026 — acesso livre on-line, impressão proibida";
+    visual.append(seal);
+  }
+  article.replaceChildren(visual, info);
   article.hidden = false;
   status.hidden = true;
 }

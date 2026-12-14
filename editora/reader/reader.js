@@ -17,7 +17,7 @@ function turn(direction){if(!flip)return;if(reduced){direction>0?flip.turnToNext
 try{
  const b=(await loadBooks()).find(b=>b.isbn===isbn);if(!b)throw Error("book");e("title").textContent=b.title;document.title=b.title+" | UJN Reader";e("back").href="../livro/?isbn="+isbn;
  const original=externalLink("",b.documentUrl);if(original){for(const id of ["pdf","original"]){e(id).href=original.href;e(id).hidden=false;}e("fallback").hidden=false;}
- const url=localIds.has(isbn)?new URL("./pdfs/"+isbn+".pdf",location.href).href:(original&&original.href);
+ const url=localIds.has(isbn)?new URL("./pdfs/"+isbn+".pdf"+(isbn==="9786597086993"?"?v=20261214":""),location.href).href:(original&&original.href);
  if(!url)throw Error("PDF");
  const base="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
  const [lib]=await Promise.all([import(base+"pdf.min.mjs"),loadScript("https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js")]);lib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.mjs";
@@ -25,7 +25,7 @@ try{
  const first=await pdf.getPage(1),v=first.getViewport({scale:1}),ratio=v.width/v.height;
  const start=Math.max(0,Math.min(pdf.numPages-1,Number(read("page",0))||0));
  for(let i=0;i<pdf.numPages;i++){const p=document.createElement("div");p.className="reader-page";const c=document.createElement("canvas");c.width=c.height=1;c.setAttribute("aria-label",t("Página")+" "+(i+1));const hint=document.createElement("span");hint.className="page-placeholder";hint.textContent=String(i+1);p.append(c,hint);pages.push(p);}
- e("stage").hidden=false;const height=Math.max(320,Math.min(720,innerHeight*.73));const width=Math.round(height*ratio);
+ e("stage").hidden=false;e("ebook-seal").hidden=isbn!=="9786597086993";const height=Math.max(320,Math.min(720,innerHeight*.73));const width=Math.round(height*ratio);
  flip=new window.St.PageFlip(e("flip"),{width,height,size:"stretch",minWidth:Math.min(240,width),maxWidth:Math.max(width,600),minHeight:300,maxHeight:820,maxShadowOpacity:.45,showCover:true,usePortrait:true,startPage:start,flippingTime:reduced?100:650,mobileScrollSupport:false,autoSize:true});
  flip.loadFromHTML(pages);flip.on("flip",update);flip.on("changeOrientation",update);
  e("page").max=pdf.numPages;e("total").textContent="/ "+pdf.numPages;e("controls").hidden=false;e("tip").hidden=false;e("notice").hidden=true;
