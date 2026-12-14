@@ -82,7 +82,7 @@ function showBook(book, books) {
   const cover = bookCover(book);
   const visual = el("div", "", "obra-visual");
   visual.append(cover);
-  if (book.isbn === "9786597086993") {
+  if (/Livro digital/i.test(book.format || "")) {
     const seal = el("img", "", "obra-ebook-seal");
     seal.src = "../reader/ebook-selo-2026.webp";
     seal.alt = "E-book Editora UJN 2026 — acesso livre on-line, impressão proibida";
