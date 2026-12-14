@@ -2,18 +2,25 @@
   "books": [
     {
       "isbn": "9786597086986",
-      "title": "Empreendedorismo e Emprego Jovem na Economia Distrital no Norte de Moçambique",
+      "title": "Empreendedorismo e emprego jovem na economia distrital no Norte de Moçambique",
       "authors": "Carlos Luís Mafumissa; Alexandre Edgar Lourenço Tocoloa",
       "edition": "1ª edição",
       "format": "Livro digital (PDF)",
       "category": "Ciências Humanas",
       "year": "2026",
-      "pages": "50",
+      "pages": "61",
       "description": "A obra analisa o contributo da formação técnico-profissional descentralizada para o emprego jovem, o empreendedorismo e o desenvolvimento económico na província de Nampula, em Moçambique. Com base em evidências recolhidas nas oficinas dos Artesãos Formadores, aborda a procura e oferta de ofícios, a inserção no mercado de trabalho, o autoemprego, as redes cooperativas de poupança, a autonomia económica das mulheres jovens e as estratégias de marketing e gestão de stocks.",
       "documentUrl": "https://drive.google.com/file/d/1oJK5LuyssFOgIyDmrDJ_hcWWuyjW9iOx/view",
-      "coverUrl": "https://drive.google.com/thumbnail?id=1g5hRPpzUN_rTRI-N_sxYWDwuPfPW_xtU&sz=w800",
+      "coverUrl": "https://drive.google.com/thumbnail?id=1oJK5LuyssFOgIyDmrDJ_hcWWuyjW9iOx&sz=w800",
       "isbnUrl": "https://www.cblservicos.org.br/isbn/pesquisa/?page=1&q=978-65-970869-8-6&filtrar_por%5B0%5D=isbn&ord%5B0%5D=relevancia&dir%5B0%5D=asc",
-      "records": []
+      "records": [
+        {
+          "label": "DOI",
+          "code": "10.66104/9786597086986",
+          "url": "https://doi.org/10.66104/9786597086986",
+          "documentUrl": ""
+        }
+      ]
     },
     {
       "isbn": "9786597086993",
