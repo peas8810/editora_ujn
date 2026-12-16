@@ -646,6 +646,21 @@ body.dark-mode .eco-heading .eco-kicker,body.dark-mode .eco-step-number{color:#f
 @media(max-width:600px){.eco-product{min-height:300px;gap:18px}.eco-brand-media{max-width:100%}.eco-books .eco-brand-media,.eco-journals .eco-brand-media{width:82px;max-width:82px}.eco-product .eco-brand{gap:12px}.eco-grid{gap:14px}}
 @media(prefers-reduced-motion:reduce){.eco-product .eco-link{transition:none}}
 
+    
+/* Institutional social channels in footer */
+.ujn-social{max-width:780px;margin:0 auto 30px;padding:0 0 30px;border-bottom:1px solid rgba(255,255,255,.18)}
+.ujn-social h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-.025em;margin:0 0 8px;color:#fff}
+.ujn-social p{font-size:.95rem;line-height:1.55;color:#e1e9f6;margin:0 auto 20px;max-width:560px}
+.ujn-social-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+footer .ujn-social-links a{display:flex;align-items:center;gap:12px;text-align:left;min-width:230px;padding:14px 18px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;text-decoration:none;transition:background .2s,border-color .2s}
+footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#ff922c;text-decoration:none}
+.ujn-social-links .fab{font-size:1.65rem;color:#ffad60}
+.ujn-social-links span{font-weight:650;line-height:1.4;flex:1}
+.ujn-social-links small{display:block;font-size:.76rem;font-weight:400;color:#dbe6f5}
+.ujn-social-arrow{font-size:.75rem;color:#ffad60}
+@media(max-width:560px){.ujn-social-links{flex-direction:column;align-items:stretch}.ujn-social-links a{width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){footer .ujn-social-links a{transition:none}}
+
     </style>
 </head>
 <body class="light-mode">
@@ -1031,6 +1046,14 @@ body.dark-mode .eco-heading .eco-kicker,body.dark-mode .eco-step-number{color:#f
     <section class="eco-about" id="sobre"><div class="container eco-heading"><h2  data-i18n="eco.41">Sobre a UJN</h2><p  data-i18n="eco.42">Somos uma empresa de tecnologia aplicada ao conhecimento, dedicada a aproximar ciência, educação e publicação por meio de soluções digitais.</p><a class="eco-link" href="mailto:contato@ujn.ojsbr.com">contato@ujn.ojsbr.com</a></div></section>
     <footer>
         <div class="container">
+            <div class="ujn-social" aria-labelledby="ujn-social-title">
+                <h2 id="ujn-social-title" data-i18n="footer.socialTitle">Conecte-se com a UJN</h2>
+                <p data-i18n="footer.socialDesc">Acompanhe nossas novidades, lançamentos e oportunidades acadêmicas.</p>
+                <div class="ujn-social-links">
+                    <a href="https://www.instagram.com/editora_ujn/" target="_blank" rel="noopener noreferrer" data-ujn-social="instagram"><i class="fab fa-instagram" aria-hidden="true"></i><span>Instagram <small>@editora_ujn</small></span><i class="fas fa-arrow-up-right-from-square ujn-social-arrow" aria-hidden="true"></i></a>
+                    <a href="https://br.linkedin.com/company/editora-unified-journals-network-ujn" target="_blank" rel="noopener noreferrer" data-ujn-social="linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i><span>LinkedIn <small>Unified Journals Network</small></span><i class="fas fa-arrow-up-right-from-square ujn-social-arrow" aria-hidden="true"></i></a>
+                </div>
+            </div>
             <p id="footerText" data-i18n="footer.copyright">© 2024 Unified Journals Network. Todos os direitos reservados.</p>
             <p id="footerLinks"><a href="#sobre" data-i18n="footer.about">Sobre</a> | <a href="mailto:contato@ujn.ojsbr.com" data-i18n="footer.contact">Contato</a> | <a href="#" data-i18n="footer.privacy">Política de Privacidade</a></p>
         </div>
@@ -1127,6 +1150,8 @@ body.dark-mode .eco-heading .eco-kicker,body.dark-mode .eco-step-number{color:#f
                 'footer.about': 'Sobre',
                 'footer.contact': 'Contato',
                 'footer.privacy': 'Política de Privacidade',
+                'footer.socialTitle': "Conecte-se com a UJN",
+                'footer.socialDesc': "Acompanhe nossas novidades, lançamentos e oportunidades acadêmicas.",
                 'eco.4': "O ECOSSISTEMA UJN",
                 'eco.5': "Cinco soluções. Uma visão.",
                 'eco.6': "Da ideia à publicação, tecnologia para ampliar o potencial do conhecimento.",
@@ -1259,6 +1284,8 @@ body.dark-mode .eco-heading .eco-kicker,body.dark-mode .eco-step-number{color:#f
                 'footer.about': 'About',
                 'footer.contact': 'Contact',
                 'footer.privacy': 'Privacy Policy',
+                'footer.socialTitle': "Connect with UJN",
+                'footer.socialDesc': "Follow our latest news, launches and academic opportunities.",
                 'eco.4': "THE UJN ECOSYSTEM",
                 'eco.5': "Five solutions. One vision.",
                 'eco.6': "From idea to publication, technology to unlock the potential of knowledge.",
@@ -1391,6 +1418,8 @@ body.dark-mode .eco-heading .eco-kicker,body.dark-mode .eco-step-number{color:#f
                 'footer.about': 'Acerca de',
                 'footer.contact': 'Contacto',
                 'footer.privacy': 'Política de Privacidad',
+                'footer.socialTitle': "Conéctate con UJN",
+                'footer.socialDesc': "Sigue nuestras novedades, lanzamientos y oportunidades académicas.",
                 'eco.4': "EL ECOSISTEMA UJN",
                 'eco.5': "Cinco soluciones. Una visión.",
                 'eco.6': "De la idea a la publicación, tecnología para ampliar el potencial del conocimiento.",
@@ -1517,6 +1546,7 @@ body.dark-mode .eco-heading .eco-kicker,body.dark-mode .eco-step-number{color:#f
         }
 
         document.addEventListener('click', (event) => { const link = event.target.closest('[data-ujn-product]'); if (link && typeof gtag === 'function') gtag('event', 'select_product', { product: link.dataset.ujnProduct, link_url: link.href }); });
+        document.addEventListener('click', (event) => { const link = event.target.closest('[data-ujn-social]'); if (link && typeof gtag === 'function') gtag('event', 'select_social', { platform: link.dataset.ujnSocial, link_url: link.href }); });
         // Restaurar tema salvo
         const savedTheme = localStorage.getItem('theme') || 'light';
         if (savedTheme === 'dark') {
