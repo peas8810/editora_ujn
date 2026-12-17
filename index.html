@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UJN | Tecnologia, Ciência, Educação e Publicação</title>
-    <meta name="description" content="Conheça o ecossistema UJN: revistas científicas, PlagIA, Academy, publicação de livros e Article Genius. Tecnologia aplicada ao conhecimento.">
+    <meta name="description" content="Conheça o ecossistema UJN: revistas científicas, PlagIA, Academy, publicação de livros, Article Genius e DataGenius. Tecnologia aplicada à ciência e aos negócios.">
     <meta property="og:title" content="UJN — Tecnologia que transforma o conhecimento.">
-    <meta property="og:description" content="Ciência, educação, inteligência artificial e publicação em um único ecossistema.">
+    <meta property="og:description" content="Ciência, educação, inteligência artificial, publicação e análise de dados em um único ecossistema.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://publisherujn.com/">
     <link rel="icon" type="image/png" href="./assets/ujn-logo.png">
@@ -661,7 +661,16 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
 @media(max-width:560px){.ujn-social-links{flex-direction:column;align-items:stretch}.ujn-social-links a{width:100%;min-width:0}}
 @media(prefers-reduced-motion:reduce){footer .ujn-social-links a{transition:none}}
 
-    </style>
+    
+.eco-data{background:linear-gradient(135deg,#eaf1fa,#fff);color:#08264a;border:1px solid #dce5ef;grid-column:1/-1;min-height:290px}
+.eco-data .eco-brand-media{max-width:390px;aspect-ratio:3.5/1;background:#fff}
+.eco-data .eco-brand-media img{width:100%;height:100%;object-fit:contain;padding:12px}
+.data-home-tags{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.data-home-tags span{border:1px solid #a9bed6;border-radius:100px;padding:5px 12px;font-size:.8rem;font-weight:700}
+.eco-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:850px){.eco-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.eco-data{grid-column:auto}}
+</style>
 </head>
 <body class="light-mode">
     <main>
@@ -688,8 +697,8 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
     <section class="hero" id="inicio">
         <div class="container">
             <div class="hero-badge" data-i18n="hero.badge">ECOSSISTEMA UJN - UNIFIED JOURNALS NETWORK</div>
-            <h1 data-i18n="hero.title">Tecnologia que transforma o conhecimento.</h1>
-            <p data-i18n="hero.subtitle">Ciência, educação, inteligência artificial e publicação em um único ecossistema. Soluções para cada etapa da jornada acadêmica.</p>
+            <h1 data-i18n="hero.title">Tecnologia que transforma conhecimento em oportunidades.</h1>
+            <p data-i18n="hero.subtitle">Ciência, educação, inteligência artificial, publicação e análise de dados. Soluções para pesquisadores, profissionais, empresas e instituições.</p>
             <div class="hero-buttons">
                 <a class="btn btn-primary" data-i18n="hero.exploreBtn" href="#ecossistema">Explore o ecossistema</a>
                 <a href="#revistas" class="btn btn-secondary" data-i18n="hero.learnMoreBtn">Conheça nossas revistas</a>
@@ -737,12 +746,13 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
         </div>
     </section>
 
-    <section class="eco-section" id="ecossistema"><div class="container"><div class="eco-heading"><span class="eco-kicker" data-i18n="eco.4">O ECOSSISTEMA UJN</span><h2  data-i18n="eco.5">Cinco soluções. Uma visão.</h2><p  data-i18n="eco.6">Da ideia à publicação, tecnologia para ampliar o potencial do conhecimento.</p></div><div class="eco-grid"><article class="eco-product eco-journals"><div class="eco-product-top"><span class="eco-kicker" data-i18n="eco.7">PUBLICAÇÃO CIENTÍFICA</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/ujn-logo.png" alt="" decoding="async"></span><span class="eco-brand-name">UJN Revistas</span></h3><p class="eco-tagline" data-i18n="eco.8">Sua pesquisa merece alcançar o mundo.</p><p class="eco-description" data-i18n="eco.9">Conheça nossos periódicos científicos nacionais e internacionais.</p></div><a class="eco-link" data-ujn-product="journals" href="#revistas"><span  data-i18n="eco.10">Explorar revistas</span> <span aria-hidden="true">↗</span></a></article>
+    <section class="eco-section" id="ecossistema"><div class="container"><div class="eco-heading"><span class="eco-kicker" data-i18n="eco.4">O ECOSSISTEMA UJN</span><h2  data-i18n="eco.5">Seis soluções. Uma visão.</h2><p  data-i18n="eco.6">Da pesquisa à estratégia empresarial, tecnologia para ampliar o potencial do conhecimento.</p></div><div class="eco-grid"><article class="eco-product eco-journals"><div class="eco-product-top"><span class="eco-kicker" data-i18n="eco.7">PUBLICAÇÃO CIENTÍFICA</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/ujn-logo.png" alt="" decoding="async"></span><span class="eco-brand-name">UJN Revistas</span></h3><p class="eco-tagline" data-i18n="eco.8">Sua pesquisa merece alcançar o mundo.</p><p class="eco-description" data-i18n="eco.9">Conheça nossos periódicos científicos nacionais e internacionais.</p></div><a class="eco-link" data-ujn-product="journals" href="#revistas"><span  data-i18n="eco.10">Explorar revistas</span> <span aria-hidden="true">↗</span></a></article>
 <article class="eco-product eco-plagia"><div class="eco-product-top"><span class="eco-kicker" data-i18n="eco.11">INTEGRIDADE CIENTÍFICA</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/brand/plagia.webp" alt="PlagIA" decoding="async"></span></h3><p class="eco-tagline" data-i18n="eco.12">Originalidade com inteligência.</p><p class="eco-description" data-i18n="eco.13">Analise a similaridade de textos e fortaleça a integridade da sua produção acadêmica.</p></div><a class="eco-link" data-ujn-product="plagia" href="https://protocolo.me/plagio"><span  data-i18n="eco.14">Acessar PlagIA</span> <span aria-hidden="true">↗</span></a></article>
 <article class="eco-product eco-academy"><div class="eco-product-top"><span class="eco-kicker" data-i18n="eco.15">EDUCAÇÃO E FORMAÇÃO</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/brand/academy.webp" alt="UJN Academy" decoding="async"></span></h3><p class="eco-tagline" data-i18n="eco.16">Conhecimento que impulsiona carreiras.</p><p class="eco-description" data-i18n="eco.17">Desenvolva sua trajetória acadêmica com formação e certificação.</p></div><a class="eco-link" data-ujn-product="academy" href="https://www.protocolo.me/academy/"><span  data-i18n="eco.18">Acessar Academy</span> <span aria-hidden="true">↗</span></a></article>
 <article class="eco-product eco-books"><div class="eco-product-top"><span class="eco-kicker" data-i18n="eco.19">PUBLICAÇÃO DE LIVROS</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/brand/books.webp" alt="" decoding="async"></span><span class="eco-brand-name">Editora UJN</span></h3><p class="eco-tagline" data-i18n="eco.20">Transforme conhecimento em legado.</p><p class="eco-description" data-i18n="eco.21">Serviços editoriais, ISBN e publicação de livros em formatos digitais e impressos.</p></div><a class="eco-link" data-ujn-product="books" href="/editora/"><span  data-i18n="eco.22">Conhecer a Editora</span> <span aria-hidden="true">↗</span></a></article>
-<article class="eco-product eco-genius"><div class="eco-product-top"><span class="eco-kicker" data-i18n="eco.23">INTELIGÊNCIA ARTIFICIAL</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/brand/article-genius.png" alt="Article Genius" decoding="async"></span></h3><p class="eco-tagline" data-i18n="eco.24">Inteligência para a ciência.</p><p class="eco-description" data-i18n="eco.25">Tecnologia de IA para apoiar a elaboração e o aprimoramento da produção acadêmica, com responsabilidade autoral.</p></div><a class="eco-link" data-ujn-product="genius" href="https://www.articlegenius.org/"><span  data-i18n="eco.26">Acessar Article Genius</span> <span aria-hidden="true">↗</span></a></article></div></div></section>
-<section class="eco-journey"><div class="container"><div class="eco-heading"><span class="eco-kicker" data-i18n="eco.27">UMA JORNADA COMPLETA</span><h2  data-i18n="eco.28">Da primeira ideia ao conhecimento publicado.</h2></div><div class="eco-steps"><div><span class="eco-step-number">01</span><h3  data-i18n="eco.29">Aprenda</h3><p  data-i18n="eco.33">Academy</p></div><div><span class="eco-step-number">02</span><h3  data-i18n="eco.30">Desenvolva</h3><p  data-i18n="eco.34">Article Genius</p></div><div><span class="eco-step-number">03</span><h3  data-i18n="eco.31">Verifique</h3><p  data-i18n="eco.35">PlagIA</p></div><div><span class="eco-step-number">04</span><h3  data-i18n="eco.32">Publique</h3><p  data-i18n="eco.36">Revistas e livros</p></div></div><p class="eco-note" data-i18n="eco.37">Soluções independentes e complementares. O uso de qualquer ferramenta não garante aceitação editorial.</p></div></section>
+<article class="eco-product eco-genius"><div class="eco-product-top"><span class="eco-kicker" data-i18n="eco.23">INTELIGÊNCIA ARTIFICIAL</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/brand/article-genius.png" alt="Article Genius" decoding="async"></span></h3><p class="eco-tagline" data-i18n="eco.24">Inteligência para a ciência.</p><p class="eco-description" data-i18n="eco.25">Tecnologia de IA para apoiar a elaboração e o aprimoramento da produção acadêmica, com responsabilidade autoral.</p></div><a class="eco-link" data-ujn-product="genius" href="https://www.articlegenius.org/"><span  data-i18n="eco.26">Acessar Article Genius</span> <span aria-hidden="true">↗</span></a></article>
+<article class="eco-product eco-data"><div class="eco-product-top"><span class="eco-kicker" data-i18n="data.kicker">CIÊNCIA DE DADOS E INTELIGÊNCIA EMPRESARIAL</span></div><div><h3 class="eco-brand"><span class="eco-brand-media"><img src="./assets/brand/datagenius.svg" alt="DataGenius" decoding="async"></span></h3><p class="eco-tagline" data-i18n="data.tag">Transformamos dados em decisões.</p><p class="eco-description" data-i18n="data.desc">Estatística, Business Intelligence, Machine Learning e inteligência artificial para pesquisas científicas e projetos empresariais.</p><div class="data-home-tags"><span>Science</span><span>Business</span></div></div><a class="eco-link" data-ujn-product="datagenius" href="/datagenius/"><span  data-i18n="data.cta">Conheça o DataGenius</span> <span aria-hidden="true">↗</span></a></article></div></div></section>
+<section class="eco-journey"><div class="container"><div class="eco-heading"><span class="eco-kicker" data-i18n="eco.27">UMA JORNADA COMPLETA</span><h2  data-i18n="eco.28">Da primeira ideia ao conhecimento publicado.</h2></div><div class="eco-steps"><div><span class="eco-step-number">01</span><h3  data-i18n="eco.29">Aprenda</h3><p  data-i18n="eco.33">Academy</p></div><div><span class="eco-step-number">02</span><h3  data-i18n="eco.30">Desenvolva</h3><p  data-i18n="eco.34">Article Genius</p></div><div><span class="eco-step-number">03</span><h3  data-i18n="data.step">Analise</h3><p  data-i18n="data.label">DataGenius</p></div><div><span class="eco-step-number">04</span><h3  data-i18n="eco.31">Verifique</h3><p  data-i18n="eco.35">PlagIA</p></div><div><span class="eco-step-number">05</span><h3  data-i18n="eco.32">Publique</h3><p  data-i18n="eco.36">Revistas e livros</p></div></div><p class="eco-note" data-i18n="eco.37">Soluções independentes e complementares. O uso de qualquer ferramenta não garante aceitação editorial.</p></div></section>
 <section id="revistas" class="eco-journal-intro"><div class="container eco-heading"><span class="eco-kicker" data-i18n="eco.38">NOSSOS PERIÓDICOS</span><h2  data-i18n="eco.39">Ciência em circulação</h2><p  data-i18n="eco.40">Conheça as revistas da UJN, seus indicadores e artigos.</p></div></section>
     <section class="section">
         <div class="container">
@@ -1043,7 +1053,7 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
         <i class="fas fa-arrow-up"></i>
     </button>
 
-    <section class="eco-about" id="sobre"><div class="container eco-heading"><h2  data-i18n="eco.41">Sobre a UJN</h2><p  data-i18n="eco.42">Somos uma empresa de tecnologia aplicada ao conhecimento, dedicada a aproximar ciência, educação e publicação por meio de soluções digitais.</p><a class="eco-link" href="mailto:contato@ujn.ojsbr.com">contato@ujn.ojsbr.com</a></div></section>
+    <section class="eco-about" id="sobre"><div class="container eco-heading"><h2  data-i18n="eco.41">Sobre a UJN</h2><p  data-i18n="eco.42">Somos uma empresa de tecnologia aplicada ao conhecimento, dedicada a conectar ciência, educação, publicação e inteligência de dados por meio de soluções digitais.</p><a class="eco-link" href="mailto:contato@ujn.ojsbr.com">contato@ujn.ojsbr.com</a></div></section>
     <footer>
         <div class="container">
             <p id="footerText" data-i18n="footer.copyright">© 2024 Unified Journals Network. Todos os direitos reservados.</p>
@@ -1064,8 +1074,8 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
         const translations = {
             pt: {
                 'hero.badge': 'ECOSSISTEMA UJN - UNIFIED JOURNALS NETWORK',
-                'hero.title': "Tecnologia que transforma o conhecimento.",
-                'hero.subtitle': "Ciência, educação, inteligência artificial e publicação em um único ecossistema. Soluções para cada etapa da jornada acadêmica.",
+                'hero.title': "Tecnologia que transforma conhecimento em oportunidades.",
+                'hero.subtitle': "Ciência, educação, inteligência artificial, publicação e análise de dados. Soluções para pesquisadores, profissionais, empresas e instituições.",
                 'hero.exploreBtn': "Explore o ecossistema",
                 'hero.learnMoreBtn': "Conheça nossas revistas",
 
@@ -1153,8 +1163,8 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
                 'footer.socialTitle': "Conecte-se com a UJN",
                 'footer.socialDesc': "Acompanhe nossas novidades, lançamentos e oportunidades acadêmicas.",
                 'eco.4': "O ECOSSISTEMA UJN",
-                'eco.5': "Cinco soluções. Uma visão.",
-                'eco.6': "Da ideia à publicação, tecnologia para ampliar o potencial do conhecimento.",
+                'eco.5': "Seis soluções. Uma visão.",
+                'eco.6': "Da pesquisa à estratégia empresarial, tecnologia para ampliar o potencial do conhecimento.",
                 'eco.7': "PUBLICAÇÃO CIENTÍFICA",
                 'eco.8': "Sua pesquisa merece alcançar o mundo.",
                 'eco.9': "Conheça nossos periódicos científicos nacionais e internacionais.",
@@ -1190,16 +1200,17 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
                 'eco.39': "Ciência em circulação",
                 'eco.40': "Conheça as revistas da UJN, seus indicadores e artigos.",
                 'eco.41': "Sobre a UJN",
-                'eco.42': "Somos uma empresa de tecnologia aplicada ao conhecimento, dedicada a aproximar ciência, educação e publicação por meio de soluções digitais.",
+                'eco.42': "Somos uma empresa de tecnologia aplicada ao conhecimento, dedicada a conectar ciência, educação, publicação e inteligência de dados por meio de soluções digitais.",
                 'eco.43': "Ecossistema",
                 'eco.44': "Revistas",
                 'eco.45': "Sobre",
-                'eco.46': "Início"
+                'eco.46': "Início",
+                'data.kicker': "CIÊNCIA DE DADOS E INTELIGÊNCIA EMPRESARIAL",                'data.tag': "Transformamos dados em decisões.",                'data.desc': "Estatística, Business Intelligence, Machine Learning e inteligência artificial para pesquisas científicas e projetos empresariais.",                'data.cta': "Conheça o DataGenius",                'data.step': "Analise",                'data.label': "DataGenius"
             },
             en: {
                 'hero.badge': 'UJN ECOSYSTEM - UNIFIED JOURNALS NETWORK',
-                'hero.title': "Technology that transforms knowledge.",
-                'hero.subtitle': 'Access Brazil\'s leading scientific journals with editorial excellence, methodological rigor and national and international reach.',
+                'hero.title': "Technology that turns knowledge into opportunities.",
+                'hero.subtitle': "Science, education, artificial intelligence, publishing and data analytics. Solutions for researchers, professionals, companies and institutions.",
                 'hero.exploreBtn': "Explore the ecosystem",
                 'hero.learnMoreBtn': "Discover our journals",
 
@@ -1287,8 +1298,8 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
                 'footer.socialTitle': "Connect with UJN",
                 'footer.socialDesc': "Follow our latest news, launches and academic opportunities.",
                 'eco.4': "THE UJN ECOSYSTEM",
-                'eco.5': "Five solutions. One vision.",
-                'eco.6': "From idea to publication, technology to unlock the potential of knowledge.",
+                'eco.5': "Six solutions. One vision.",
+                'eco.6': "From research to business strategy, technology that unlocks the potential of knowledge.",
                 'eco.7': "SCIENTIFIC PUBLISHING",
                 'eco.8': "Your research deserves to reach the world.",
                 'eco.9': "Discover our national and international scientific journals.",
@@ -1324,16 +1335,17 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
                 'eco.39': "Science in circulation",
                 'eco.40': "Discover UJN journals, their indicators and articles.",
                 'eco.41': "About UJN",
-                'eco.42': "We are a knowledge technology company dedicated to connecting science, education and publishing through digital solutions.",
+                'eco.42': "We are a knowledge technology company connecting science, education, publishing and data intelligence through digital solutions.",
                 'eco.43': "Ecosystem",
                 'eco.44': "Journals",
                 'eco.45': "About",
-                'eco.46': "Home"
+                'eco.46': "Home",
+                'data.kicker': "DATA SCIENCE AND BUSINESS INTELLIGENCE",                'data.tag': "Turning data into decisions.",                'data.desc': "Statistics, Business Intelligence, Machine Learning and artificial intelligence for scientific research and business projects.",                'data.cta': "Discover DataGenius",                'data.step': "Analyze",                'data.label': "DataGenius"
             },
             es: {
                 'hero.badge': 'ECOSISTEMA UJN - RED DE REVISTAS UNIFICADAS',
-                'hero.title': "Tecnología que transforma el conocimiento.",
-                'hero.subtitle': "Ciencia, educación, inteligencia artificial y publicación en un solo ecosistema. Soluciones para cada etapa de la trayectoria académica.",
+                'hero.title': "Tecnología que transforma el conocimiento en oportunidades.",
+                'hero.subtitle': "Ciencia, educación, inteligencia artificial, publicación y análisis de datos. Soluciones para investigadores, profesionales, empresas e instituciones.",
                 'hero.exploreBtn': "Explorar el ecosistema",
                 'hero.learnMoreBtn': "Conocer nuestras revistas",
 
@@ -1421,8 +1433,8 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
                 'footer.socialTitle': "Conéctate con UJN",
                 'footer.socialDesc': "Sigue nuestras novedades, lanzamientos y oportunidades académicas.",
                 'eco.4': "EL ECOSISTEMA UJN",
-                'eco.5': "Cinco soluciones. Una visión.",
-                'eco.6': "De la idea a la publicación, tecnología para ampliar el potencial del conocimiento.",
+                'eco.5': "Seis soluciones. Una visión.",
+                'eco.6': "De la investigación a la estrategia empresarial, tecnología para ampliar el potencial del conocimiento.",
                 'eco.7': "PUBLICACIÓN CIENTÍFICA",
                 'eco.8': "Tu investigación merece llegar al mundo.",
                 'eco.9': "Conoce nuestras revistas científicas nacionales e internacionales.",
@@ -1458,11 +1470,12 @@ footer .ujn-social-links a:hover{background:rgba(255,255,255,.14);border-color:#
                 'eco.39': "Ciencia en circulación",
                 'eco.40': "Conoce las revistas de UJN, sus indicadores y artículos.",
                 'eco.41': "Sobre UJN",
-                'eco.42': "Somos una empresa de tecnología aplicada al conocimiento, dedicada a conectar ciencia, educación y publicación mediante soluciones digitales.",
+                'eco.42': "Somos una empresa de tecnología aplicada al conocimiento que conecta ciencia, educación, publicación e inteligencia de datos mediante soluciones digitales.",
                 'eco.43': "Ecosistema",
                 'eco.44': "Revistas",
                 'eco.45': "Acerca de",
-                'eco.46': "Inicio"
+                'eco.46': "Inicio",
+                'data.kicker': "CIENCIA DE DATOS E INTELIGENCIA EMPRESARIAL",                'data.tag': "Transformamos datos en decisiones.",                'data.desc': "Estadística, Business Intelligence, Machine Learning e inteligencia artificial para investigaciones científicas y proyectos empresariales.",                'data.cta': "Conoce DataGenius",                'data.step': "Analiza",                'data.label': "DataGenius"
             }
         };
 
