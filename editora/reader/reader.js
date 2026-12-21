@@ -17,7 +17,7 @@ function turn(direction){if(!flip)return;if(reduced){direction>0?flip.turnToNext
 try{
  const b=(await loadBooks()).find(b=>b.isbn===isbn);if(!b)throw Error("book");e("title").textContent=b.title;document.title=b.title+" | UJN Reader";e("back").href="../livro/?isbn="+isbn;
  const original=externalLink("",b.documentUrl);if(original){for(const id of ["pdf","original"]){e(id).href=original.href;e(id).hidden=false;}e("fallback").hidden=false;}
- const url=localIds.has(isbn)?new URL("./pdfs/"+isbn+".pdf"+"?v=20261221-1",location.href).href:(original&&original.href);
+ const url=localIds.has(isbn)?new URL("./pdfs/"+isbn+".pdf"+"?v=20261221-2",location.href).href:(original&&original.href);
  if(!url)throw Error("PDF");
  const base="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
  const [lib]=await Promise.all([import(base+"pdf.min.mjs"),loadScript("https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js")]);lib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.mjs";
