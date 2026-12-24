@@ -29,7 +29,7 @@ byId("inquiry").elements.area.addEventListener("change",()=>{selectedInterest=nu
  const predict=(x,y)=>a*x+b*y+c;
  const rmse=Math.sqrt(points.reduce((s,p)=>s+(p.z-predict(p.x,p.y))**2,0)/n);
  const sample={x:.64,y:.43,z:predict(.64,.43)};
- function project(x,y,z){const ca=Math.cos(angle),sa=Math.sin(angle),u=x*ca-y*sa,v=x*sa+y*ca;const scale=Math.min(w/3.5,h/3.0);return [w*.5+u*scale,h*.54+v*scale*.49-z*scale*.83,v]}
+ function project(x,y,z){const ca=Math.cos(angle),sa=Math.sin(angle),u=x*ca-y*sa,v=x*sa+y*ca;const scale=Math.min(w/3.6,h/3.45);return [w*.5+u*scale,h*.50+v*scale*.49-z*scale*.83,v]}
  function line(p,q,color,width=1){ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
  function fillPoly(coords,fill,stroke){ctx.beginPath();coords.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
  function dot(p,r,fill,glow=0){ctx.beginPath();ctx.arc(p[0],p[1],r,0,Math.PI*2);ctx.fillStyle=fill;if(glow){ctx.shadowColor=fill;ctx.shadowBlur=glow}ctx.fill();ctx.shadowBlur=0}
